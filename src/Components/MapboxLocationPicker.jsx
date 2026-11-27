@@ -11,10 +11,16 @@ import {
   Check,
 } from "lucide-react";
 
-export const GOOGLE_KEY =  process.env.NEXT_PUBLIC_GOOGLE_KEY;
+export const GOOGLE_KEY =
+  process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ||
+  process.env.NEXT_PUBLIC_GOOGLE_KEY ||
+  "";
 
 export const MAPBOX_TOKEN =
-  process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
+  process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN ||
+  process.env.NEXT_PUBLIC_MAPBOX_KEY ||
+  "";
+
 // Default coordinates: Douala, Littoral, Cameroon (Navio primary operational market)
 const DEFAULT_CENTER = [9.767869, 4.051056]; // [lng, lat]
 

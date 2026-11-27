@@ -34,6 +34,7 @@ import {
   ShieldAlert,
   Users,
   ShieldCheck,
+  Send,
   History,
   Bike,
 } from "lucide-react";
@@ -452,6 +453,13 @@ export default function Dashboard({ children }) {
       icon: <Star className="w-5 h-5 text-[#0BBF5C]" />,
       moduleName: ["food", "ride"],
       requiredPermission: "content:reviews",
+    },
+    {
+      label: "Newsletter & Subscribers",
+      path: "/dashboard/newsletter",
+      icon: <Send className="w-5 h-5 text-[#0BBF5C]" />,
+      moduleName: ["food", "ride"],
+      requiredPermission: "marketing:newsletter",
     },
   ];
 
