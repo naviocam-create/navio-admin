@@ -1,0 +1,334 @@
+@import "tailwindcss";
+@import "mapbox-gl/dist/mapbox-gl.css";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-custom-text: : #2d3748;
+  --color-custom-background: #2d3748;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+@supports (-webkit-appearance: none) or (-moz-appearance: none) {
+  .checkbox-wrapper-14 input[type=checkbox] {
+    --active: #275EFE;
+    --active-inner: #fff;
+    --focus: 2px rgba(39, 94, 254, .3);
+    --border: #BBC1E1;
+    --border-hover: #275EFE;
+    --background: #fff;
+    --disabled: #F6F8FF;
+    --disabled-inner: #E1E6F9;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    height: 21px;
+    outline: none;
+    display: inline-block;
+    vertical-align: top;
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+    border: 1px solid var(--bc, var(--border));
+    background: var(--b, var(--background));
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.2s;
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:after {
+    content: "";
+    display: block;
+    left: 0;
+    top: 0;
+    position: absolute;
+    transition: transform var(--d-t, 0.3s) var(--d-t-e, ease), opacity var(--d-o, 0.2s);
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:checked {
+    --b: var(--active);
+    --bc: var(--active);
+    --d-o: .3s;
+    --d-t: .6s;
+    --d-t-e: cubic-bezier(.2, .85, .32, 1.2);
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:disabled {
+    --b: var(--disabled);
+    cursor: not-allowed;
+    opacity: 0.9;
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:disabled:checked {
+    --b: var(--disabled-inner);
+    --bc: var(--border);
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:disabled + label {
+    cursor: not-allowed;
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:hover:not(:checked):not(:disabled) {
+    --bc: var(--border-hover);
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:focus {
+    box-shadow: 0 0 0 var(--focus);
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:not(.switch) {
+    width: 21px;
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:not(.switch):after {
+    opacity: var(--o, 0);
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:not(.switch):checked {
+    --o: 1;
+  }
+  .checkbox-wrapper-14 input[type=checkbox] + label {
+    display: inline-block;
+    vertical-align: middle;
+    cursor: pointer;
+    margin-left: 4px;
+  }
+
+  .checkbox-wrapper-14 input[type=checkbox]:not(.switch) {
+    border-radius: 7px;
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:not(.switch):after {
+    width: 5px;
+    height: 9px;
+    border: 2px solid var(--active-inner);
+    border-top: 0;
+    border-left: 0;
+    left: 7px;
+    top: 4px;
+    transform: rotate(var(--r, 20deg));
+  }
+  .checkbox-wrapper-14 input[type=checkbox]:not(.switch):checked {
+    --r: 43deg;
+  }
+  .checkbox-wrapper-14 input[type=checkbox].switch {
+    width: 38px;
+    border-radius: 11px;
+  }
+  .checkbox-wrapper-14 input[type=checkbox].switch:after {
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    width: 17px;
+    height: 17px;
+    background: var(--ab, var(--border));
+    transform: translateX(var(--x, 0));
+  }
+  .checkbox-wrapper-14 input[type=checkbox].switch:checked {
+    --ab: var(--active-inner);
+    --x: 17px;
+  }
+  .checkbox-wrapper-14 input[type=checkbox].switch:disabled:not(:checked):after {
+    opacity: 0.6;
+  }
+}
+
+.checkbox-wrapper-14 * {
+  box-sizing: inherit;
+}
+.checkbox-wrapper-14 *:before,
+.checkbox-wrapper-14 *:after {
+  box-sizing: inherit;
+}
+
+/* ========================================================
+   Jodit Rich Text Editor & Global Typography Overrides
+   Fixes: faint text color on dark theme & missing list bullets/numbers
+   ======================================================== */
+.jodit-container {
+  color: #1e293b !important;
+  background-color: #ffffff !important;
+  font-family: inherit !important;
+}
+
+.jodit-toolbar__box {
+  background-color: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.jodit-toolbar-button__button {
+  color: #334155 !important;
+}
+
+.jodit-toolbar-button__button:hover {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.jodit-workplace {
+  background-color: #ffffff !important;
+}
+
+.jodit-wysiwyg {
+  color: #1e293b !important;
+  background-color: #ffffff !important;
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+  padding: 16px 20px !important;
+}
+
+.jodit-wysiwyg p {
+  color: #334155 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0.75rem !important;
+}
+
+/* Bulleted Lists (ul) */
+.jodit-wysiwyg ul,
+.prose ul,
+.editor-preview ul {
+  list-style-type: disc !important;
+  list-style-position: outside !important;
+  padding-left: 2rem !important;
+  margin-top: 0.5rem !important;
+  margin-bottom: 0.85rem !important;
+}
+
+/* Numbered Lists (ol) */
+.jodit-wysiwyg ol,
+.prose ol,
+.editor-preview ol {
+  list-style-type: decimal !important;
+  list-style-position: outside !important;
+  padding-left: 2rem !important;
+  margin-top: 0.5rem !important;
+  margin-bottom: 0.85rem !important;
+}
+
+/* List Items (li) */
+.jodit-wysiwyg li,
+.prose li,
+.editor-preview li {
+  display: list-item !important;
+  margin-bottom: 0.35rem !important;
+  color: #334155 !important;
+  padding-left: 0.25rem !important;
+}
+
+/* Nested Lists */
+.jodit-wysiwyg ul ul {
+  list-style-type: circle !important;
+  margin-top: 0.25rem !important;
+  margin-bottom: 0.25rem !important;
+}
+
+.jodit-wysiwyg ul ul ul {
+  list-style-type: square !important;
+}
+
+.jodit-wysiwyg ol ol {
+  list-style-type: lower-alpha !important;
+  margin-top: 0.25rem !important;
+  margin-bottom: 0.25rem !important;
+}
+
+.jodit-wysiwyg ol ol ol {
+  list-style-type: lower-roman !important;
+}
+
+/* Headings inside Editor */
+.jodit-wysiwyg h1 {
+  font-size: 1.75rem !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  margin-top: 1.25rem !important;
+  margin-bottom: 0.5rem !important;
+  line-height: 1.3 !important;
+}
+
+.jodit-wysiwyg h2 {
+  font-size: 1.4rem !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  margin-top: 1.1rem !important;
+  margin-bottom: 0.45rem !important;
+  line-height: 1.35 !important;
+}
+
+.jodit-wysiwyg h3 {
+  font-size: 1.15rem !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+  margin-top: 0.85rem !important;
+  margin-bottom: 0.35rem !important;
+  line-height: 1.4 !important;
+}
+
+.jodit-wysiwyg h4 {
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+  margin-top: 0.75rem !important;
+  margin-bottom: 0.3rem !important;
+}
+
+/* Links inside Editor */
+.jodit-wysiwyg a {
+  color: #0BBF5C !important;
+  text-decoration: underline !important;
+}
+
+/* Blockquotes inside Editor */
+.jodit-wysiwyg blockquote {
+  border-left: 4px solid #0BBF5C !important;
+  background-color: #f8fafc !important;
+  padding: 0.5rem 1rem !important;
+  margin: 0.75rem 0 !important;
+  color: #475569 !important;
+  font-style: italic !important;
+  border-radius: 0 0.5rem 0.5rem 0 !important;
+}
+
+/* Tables inside Editor */
+.jodit-wysiwyg table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin: 1rem 0 !important;
+}
+
+.jodit-wysiwyg th,
+.jodit-wysiwyg td {
+  border: 1px solid #e2e8f0 !important;
+  padding: 8px 12px !important;
+  text-align: left !important;
+  color: #334155 !important;
+}
+
+.jodit-wysiwyg th {
+  background-color: #f8fafc !important;
+  font-weight: 600 !important;
+  color: #0f172a !important;
+}
+
+/* Status Bar & Placeholder */
+.jodit-placeholder {
+  color: #94a3b8 !important;
+  font-size: 14px !important;
+  padding: 16px 20px !important;
+}
+
+.jodit-status-bar {
+  background-color: #f8fafc !important;
+  color: #64748b !important;
+  border-top: 1px solid #f1f5f9 !important;
+  font-size: 12px !important;
+}
+
+/* Hide native browser password eye / clear controls to avoid overlapping with custom eye icons */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
