@@ -2,8 +2,7 @@ import axios from "axios";
 import Cookies from "js-cookie";
 import { customSwal } from "@/Components/ConfirmModal";
 
-const ConstantsUrl =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/v1/api/";
+const ConstantsUrl = process.env.NEXT_PUBLIC_API_URL;
 
 export const getStoredAuthToken = () => {
   if (typeof window === "undefined") return null;
@@ -86,8 +85,8 @@ axiosInstance.interceptors.response.use(
 
           const text =
             serverMsg.includes("Missing required privilege") ||
-            serverMsg.includes("Access Denied") ||
-            serverMsg.includes("not authorized")
+              serverMsg.includes("Access Denied") ||
+              serverMsg.includes("not authorized")
               ? serverMsg
               : `You are not authorized to do it. ${serverMsg}`;
 

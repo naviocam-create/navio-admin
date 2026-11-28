@@ -12,7 +12,10 @@ const PROTECTED_PREFIXES = ["/dashboard", "/modules", "/profile"];
 
 export function middleware(request) {
   const { pathname } = request.nextUrl;
-  const token = request.cookies.get("accesstoken")?.value;
+  const token =
+    request.cookies.get("accesstoken")?.value ||
+    request.cookies.get("accessToken")?.value ||
+    request.cookies.get("token")?.value;
 
   // If already logged in and visiting login root, redirect to modules
   if (pathname === "/" && token && token.trim()) {

@@ -30,14 +30,16 @@ export const createcoupon = (payload) => async (dispatch) => {
     const res = await apiCall({
       method: "POST",
       url: `/postcoupon`,
-      data:payload
+      data: payload,
     });
 
     dispatch(createCouponSuccess(res.data));
+    return res;
   } catch (error) {
     const msg = error.message || "Failed to fetch coupon details";
     dispatch(createCouponFail(msg));
     toast.error(msg);
+    throw error;
   }
 };
 
@@ -48,19 +50,18 @@ export const updateCoupon = (id, action) => async (dispatch) => {
     const res = await apiCall({
       method: "PUT",
       url: `/updatecoupon/${id}`,
-      data:action
+      data: action,
     });
 
     dispatch(
       updateCouponSuccess(res?.data)
     );
-
-    dispatch(fetchAllCoupons());
-
+    return res;
   } catch (error) {
     const msg = error.message || `Failed to update coupon`;
     dispatch(updateCouponFail(msg));
     toast.error(msg);
+    throw error;
   }
 };
 
@@ -68,17 +69,17 @@ export const deleteCoupon = (id) => async (dispatch) => {
   try {
     dispatch(deleteCouponRequest());
 
-    await apiCall({
+    const res = await apiCall({
       method: "DELETE",
       url: `/deletecoupon/${id}`,
     });
 
     dispatch(deleteCouponSuccess(id));
-    dispatch(fetchAllCoupons());
-    toast.success("Coupon deleted successfully");
+    return res;
   } catch (error) {
     const msg = error.message || "Failed to delete coupon";
     dispatch(deleteCouponFail(msg));
     toast.error(msg);
+    throw error;
   }
 };
