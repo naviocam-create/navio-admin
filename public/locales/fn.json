@@ -1766,5 +1766,9 @@
   "SuperAdmin": "Super Administrateur",
   "FinanceAdmin": "Administrateur Finance",
   "OperationsAdmin": "Administrateur Opérations",
-  "SupportAdmin": "Administrateur Support"
+  "SupportAdmin": "Administrateur Support",
+  "Proof of Delivery": "Preuve de livraison",
+  "Delivery Note": "Note de livraison",
+  "Open full-size proof of delivery photo": "Ouvrir la photo de preuve de livraison en taille réelle",
+  "No proof of delivery photo recorded for this order.": "Aucune photo de preuve de livraison enregistrée pour cette commande."
 }

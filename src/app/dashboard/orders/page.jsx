@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import axiosInstance from "@/lib/axiosInstance";
 import { useSelector } from "react-redux";
+import { useLanguage } from "@/hooks/use-language";
 import ReportExportDropdown from "@/Components/reports/ReportExportDropdown";
 import {
   Search,
@@ -923,6 +924,7 @@ function CommerceOrderDetail({ record, formatDateTime }) {
     }
     return "Item";
   };
+  const { t } = useLanguage();
 
   // delivery_fee/delivery_tip are stored raw in the BUYER's own currency
   // (not CAD — see foodorder.js/Cart.js), while total/tax/final_amount are
@@ -1141,6 +1143,44 @@ function CommerceOrderDetail({ record, formatDateTime }) {
             .filter(Boolean)
             .join(" · ")}
         />
+      ) : null}
+
+      {record?.proof_of_delivery ? (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+              {t("Proof of Delivery")}
+            </span>
+            <span className="text-xs text-gray-500">
+              {record?.proof_of_delivery_at || record?.deliveredAt
+                ? new Date(record.proof_of_delivery_at || record.deliveredAt).toLocaleString()
+                : ""}
+            </span>
+          </div>
+          <a
+            href={record.proof_of_delivery}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block overflow-hidden rounded-md border border-emerald-200 bg-white"
+            title={t("Open full-size proof of delivery photo")}
+          >
+            <img
+              src={record.proof_of_delivery}
+              alt={`${t("Proof of Delivery")} - ${record?.order_id || ""}`}
+              className="w-full max-h-64 object-cover"
+            />
+          </a>
+          {record?.delivery_note ? (
+            <p className="text-xs text-gray-700">
+              <span className="font-medium">{t("Delivery Note")}: </span>
+              {record.delivery_note}
+            </p>
+          ) : null}
+        </div>
+      ) : record?.status === "Delivered" ? (
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
+          {t("No proof of delivery photo recorded for this order.")}
+        </div>
       ) : null}
     </div>
   );
