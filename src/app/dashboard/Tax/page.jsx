@@ -173,11 +173,7 @@ export default function TaxPage() {
       String(taxlist?.deliveryFee !== undefined ? taxlist.deliveryFee : 40) ||
     String(taxInput.deliveryFeePerKm) !==
       String(taxlist?.deliveryFeePerKm !== undefined ? taxlist.deliveryFeePerKm : 50) ||
-    String(taxInput.baseDeliveryFee) !==
-      String(taxlist?.baseDeliveryFee !== undefined ? taxlist.baseDeliveryFee : 0) ||
-    String(taxInput.baseDeliveryDistanceKm) !==
-      String(taxlist?.baseDeliveryDistanceKm !== undefined ? taxlist.baseDeliveryDistanceKm : 0) ||
-    String(taxInput.freeDeliveryMinimumAmount) !==
+    String(taxInput.freeDeliveryMinimumAmount === "" ? 0 : (taxInput.freeDeliveryMinimumAmount ?? 0)) !==
       String(taxlist?.freeDeliveryMinimumAmount !== undefined ? taxlist.freeDeliveryMinimumAmount : 499);
 
   const isDirty = activeTab === "delivery" ? isDeliveryDirty : isTaxDirty;
@@ -188,14 +184,15 @@ export default function TaxPage() {
     if (activeTab === "delivery") {
       const fee = Number(taxInput.deliveryFee);
       const feePerKm = Number(taxInput.deliveryFeePerKm);
-      const baseFee = Number(taxInput.baseDeliveryFee || 0);
-      const baseKm =
-        taxInput.baseDeliveryDistanceKm === "" ||
-        taxInput.baseDeliveryDistanceKm === null ||
-        taxInput.baseDeliveryDistanceKm === undefined
+      // Base delivery fee & base distance commented out in UI for now
+      const baseFee = 0;
+      const baseKm = 0;
+      const minAmount =
+        taxInput.freeDeliveryMinimumAmount === "" ||
+        taxInput.freeDeliveryMinimumAmount === null ||
+        taxInput.freeDeliveryMinimumAmount === undefined
           ? 0
-          : Number(taxInput.baseDeliveryDistanceKm);
-      const minAmount = Number(taxInput.freeDeliveryMinimumAmount);
+          : Number(taxInput.freeDeliveryMinimumAmount);
 
       if (taxInput.deliveryFeeType === "fixed" && (isNaN(fee) || fee < 0)) {
         toast.error("Delivery fee cannot be negative");
@@ -204,15 +201,6 @@ export default function TaxPage() {
       if (taxInput.deliveryFeeType === "per_km") {
         if (isNaN(feePerKm) || feePerKm < 0) {
           toast.error("Per km rate cannot be negative");
-          return;
-        }
-        if (isNaN(baseFee) || baseFee < 0) {
-          toast.error("Base delivery fee cannot be negative");
-          return;
-        }
-        // Base distance is optional / not required; only validate if negative
-        if (!isNaN(baseKm) && baseKm < 0) {
-          toast.error("Base distance cannot be negative");
           return;
         }
       }
@@ -563,22 +551,21 @@ export default function TaxPage() {
                   </div>
                 </div>
 
-                {/* Field 2: Free Delivery Minimum Order Amount */}
+                {/* Field 2: Free Delivery Minimum Order Amount (Optional) */}
                 <div className="space-y-3">
                   <NumberInput
-                    label={`Minimum Order for Free Delivery (${CURRENCY_SIGN.trim()})`}
+                    label={`Minimum Order for Free Delivery (${CURRENCY_SIGN.trim()}) (Optional)`}
                     min="0"
                     step="any"
-                    required
                     suffix={CURRENCY_SIGN.trim()}
-                    value={taxInput.freeDeliveryMinimumAmount}
+                    value={taxInput.freeDeliveryMinimumAmount === 0 ? "" : (taxInput.freeDeliveryMinimumAmount ?? "")}
                     onChange={(e) =>
                       settaxInput((prev) => ({
                         ...prev,
                         freeDeliveryMinimumAmount: e.target.value,
                       }))
                     }
-                    placeholder="499"
+                    placeholder="Optional (leave empty for none)"
                     inputClassName="text-lg font-semibold"
                   />
 
@@ -649,22 +636,21 @@ export default function TaxPage() {
                     </div>
                   </div>
 
-                  {/* Field 2: Free Delivery Minimum Order Amount */}
+                  {/* Field 2: Free Delivery Minimum Order Amount (Optional) */}
                   <div className="space-y-3">
                     <NumberInput
-                      label={`Minimum Order for Free Delivery (${CURRENCY_SIGN.trim()})`}
+                      label={`Minimum Order for Free Delivery (${CURRENCY_SIGN.trim()}) (Optional)`}
                       min="0"
                       step="any"
-                      required
                       suffix={CURRENCY_SIGN.trim()}
-                      value={taxInput.freeDeliveryMinimumAmount}
+                      value={taxInput.freeDeliveryMinimumAmount === 0 ? "" : (taxInput.freeDeliveryMinimumAmount ?? "")}
                       onChange={(e) =>
                         settaxInput((prev) => ({
                           ...prev,
                           freeDeliveryMinimumAmount: e.target.value,
                         }))
                       }
-                      placeholder="499"
+                      placeholder="Optional (leave empty for none)"
                       inputClassName="text-lg font-semibold"
                     />
 
@@ -693,8 +679,8 @@ export default function TaxPage() {
                   </div>
                 </div>
 
+                {/* Base Delivery Fee & Base Distance Included commented out (not needed for now)
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-3 border-t border-gray-100">
-                  {/* Field 3: Base Delivery Fee */}
                   <div className="space-y-3">
                     <NumberInput
                       label={`Base Delivery Fee (${CURRENCY_SIGN.trim()}) (Optional)`}
@@ -735,7 +721,6 @@ export default function TaxPage() {
                     </p>
                   </div>
 
-                  {/* Field 4: Base Distance Included */}
                   <div className="space-y-3">
                     <NumberInput
                       label="Base Distance Included (km) (Optional)"
@@ -776,6 +761,7 @@ export default function TaxPage() {
                     </p>
                   </div>
                 </div>
+                */}
               </div>
             )}
 
@@ -796,22 +782,24 @@ export default function TaxPage() {
                       <strong>Fixed Mode Active</strong>: All deliveries charged flat standard fee of <strong>{currencySign(taxInput.deliveryFee)}</strong>.
                     </li>
                     <li>
-                      Cart subtotal equal to or above <strong>{currencySign(taxInput.freeDeliveryMinimumAmount)}</strong>: delivery fee is automatically <strong>FREE ({currencySign(0)})</strong>.
+                      {Number(taxInput.freeDeliveryMinimumAmount || 0) > 0 ? (
+                        <>
+                          Cart subtotal equal to or above <strong>{currencySign(taxInput.freeDeliveryMinimumAmount)}</strong>: delivery fee is automatically <strong>FREE ({currencySign(0)})</strong>.
+                        </>
+                      ) : (
+                        <>No minimum order free delivery threshold set.</>
+                      )}
                     </li>
                   </ul>
                 ) : (
                   <div className="space-y-2">
                     <p>
-                      <strong>Per-KM Mode Active</strong>: Base Fee <strong>{currencySign(taxInput.baseDeliveryFee || 0)}</strong>
-                      {Number(taxInput.baseDeliveryDistanceKm) > 0 ? ` (first ${taxInput.baseDeliveryDistanceKm} km included)` : ""} + <strong>{taxInput.deliveryFeePerKm || 0} {CURRENCY_SIGN.trim()}/km</strong>.
+                      <strong>Per-KM Mode Active</strong>: <strong>{taxInput.deliveryFeePerKm || 0} {CURRENCY_SIGN.trim()}/km</strong>.
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-medium text-[11px]">
                       {[2, 5, 10].map((dist) => {
-                        const baseFee = Number(taxInput.baseDeliveryFee || 0);
-                        const baseKm = Number(taxInput.baseDeliveryDistanceKm || 0);
                         const rate = Number(taxInput.deliveryFeePerKm || 0);
-                        const extraKm = Math.max(0, dist - baseKm);
-                        const calculated = dist <= baseKm && baseFee > 0 ? baseFee : baseFee + extraKm * rate;
+                        const calculated = dist * rate;
                         return (
                           <div key={dist} className="rounded-lg bg-white/80 border border-emerald-200/60 p-2 text-center">
                             <span className="text-gray-500 block">{dist} km delivery:</span>
@@ -821,7 +809,9 @@ export default function TaxPage() {
                       })}
                     </div>
                     <p className="text-[11px] text-emerald-700 font-semibold pt-1">
-                      ⭐ Subtotal ≥ {currencySign(taxInput.freeDeliveryMinimumAmount)} automatically unlocks FREE delivery.
+                      {Number(taxInput.freeDeliveryMinimumAmount || 0) > 0
+                        ? `⭐ Subtotal ≥ ${currencySign(taxInput.freeDeliveryMinimumAmount)} automatically unlocks FREE delivery.`
+                        : "No minimum order free delivery threshold set."}
                     </p>
                   </div>
                 )}
