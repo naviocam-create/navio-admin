@@ -307,7 +307,7 @@ export default function CommissionPage() {
       const payload = {
         serviceType: editingRule.serviceType,
         percentage: pct,
-        serviceFee: 0,
+        serviceFee: editingRule.serviceType === "food_delivery" ? sf : 0,
         fixedAmount: Number(editForm.fixedAmount || 0),
         minWalletBalance: mwb,
       };
@@ -625,6 +625,12 @@ export default function CommissionPage() {
                   <div className="flex justify-between items-center">
                     <span className="text-gray-500">{t("Applies To:")}</span>
                     <span className="font-mono text-gray-700">{t("Delivery Distance Price")}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-500">{t("Navio Service Fee")}:</span>
+                    <span className="text-sm font-extrabold text-gray-900">
+                      {foodDeliveryRule?.serviceFee ?? 0} FCFA
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1132,6 +1138,32 @@ export default function CommissionPage() {
                     : t("Default baseline: 13% for Ride drivers.")}
                 </p>
               </div>
+
+              {editingRule.serviceType === "food_delivery" && (
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                    {t("Navio Service Fee (FCFA)")}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={editForm.serviceFee}
+                      onChange={(e) =>
+                        setEditForm((prev) => ({ ...prev, serviceFee: e.target.value }))
+                      }
+                      className="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:border-[#0BBF5C]"
+                    />
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">
+                      FCFA
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-gray-400 mt-1">
+                    {t("Platform service fee charged per food order (set 0 to disable).")}
+                  </p>
+                </div>
+              )}
 
               {editingRule.serviceType === "ride" && (
                 <div>
