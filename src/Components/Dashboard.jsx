@@ -420,6 +420,13 @@ export default function Dashboard({ children }) {
       requiredPermission: "audit:read",
     },
     {
+      label: "Payment Logs",
+      path: "/dashboard/payment-logs",
+      icon: <CreditCard className="w-5 h-5 text-[#0BBF5C]" />,
+      moduleName: ["food", "ride"],
+      requiredPermission: "finance:payments",
+    },
+    {
       label: "Settings",
       path: "/dashboard/Tax",
       icon: <Settings className="w-5 h-5 text-[#0BBF5C]" />,
