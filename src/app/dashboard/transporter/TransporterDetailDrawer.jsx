@@ -2,15 +2,13 @@
 
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Check, XCircle, PlusCircle, Star } from "lucide-react";
-import { toast } from "react-toastify";
+import { Check, XCircle, Star } from "lucide-react";
 import { BaseDrawer, Button, StatusBadge } from "@/Components/ui";
-import { customSwal as Swal } from "@/Components/ConfirmModal";
-import { apiCall } from "@/lib/apiCall";
+import { hasAdminPermission } from "@/lib/adminPermissions";
 import DriverDocumentsCarousel from "./DriverDocumentsCarousel";
 import currencySign from "@/utils/currencySign";
 import { formatFullAddress } from "@/utils/addressFormatter";
-import { updateDriverStatus, fetchDriverDetails } from "@/redux/driversActions";
+import { updateDriverStatus } from "@/redux/driversActions";
 
 function resolveCountry(d) {
   const raw = String(d.country || "").trim();
@@ -59,18 +57,8 @@ export default function TransporterDetailDrawer({
   const dispatch = useDispatch();
   const profile = useSelector((state) => state.user?.profile);
 
-  const isSuperAdmin =
-    Boolean(profile?.is_super_admin) ||
-    profile?.admin_role?.slug === "superadmin" ||
-    profile?.admin_role?.permissions?.includes("*");
-  const perms = Array.isArray(profile?.admin_role?.permissions)
-    ? profile.admin_role.permissions
-    : [];
-  const canVerify =
-    isSuperAdmin ||
-    perms.includes("*") ||
-    perms.includes("drivers:verify") ||
-    perms.includes("drivers:*");
+  const canVerify = hasAdminPermission(profile, "drivers:verify");
+  const canSuspend = hasAdminPermission(profile, "drivers:block");
 
   if (!selectedDriver) return null;
 
@@ -130,18 +118,7 @@ export default function TransporterDetailDrawer({
   );
 
   const handleVerify = () => {
-    if (profile && !canVerify) {
-      Swal.fire({
-        title: "Not Authorized",
-        text: "You are not authorized to do it.",
-        icon: "warning",
-        isDanger: false,
-        confirmText: "OK",
-        confirmButtonText: "OK",
-        showCancelButton: false,
-      });
-      return;
-    }
+    if (!canVerify) return;
 
     dispatch(updateDriverStatus(d.id || d._id, "verify"))
       .then(() => {
@@ -152,18 +129,7 @@ export default function TransporterDetailDrawer({
   };
 
   const handleSuspend = () => {
-    if (profile && !canVerify) {
-      Swal.fire({
-        title: "Not Authorized",
-        text: "You are not authorized to do it.",
-        icon: "warning",
-        isDanger: false,
-        confirmText: "OK",
-        confirmButtonText: "OK",
-        showCancelButton: false,
-      });
-      return;
-    }
+    if (!canSuspend) return;
 
     dispatch(updateDriverStatus(d.id || d._id, "suspend"))
       .then(() => {
@@ -171,69 +137,6 @@ export default function TransporterDetailDrawer({
         onClose();
       })
       .catch((err) => console.error("Suspension failed", err));
-  };
-
-  const handleAdminTopup = async () => {
-    const targetProfileId = String(d._id || d.id || d.user || "").trim();
-    if (!targetProfileId) {
-      toast.error("Driver profile ID not found");
-      return;
-    }
-
-    const { value: formValues } = await Swal.fire({
-      title: "Credit Driver Wallet",
-      html:
-        '<p class="text-xs text-gray-500 mb-2">Deposit funds to driver prepaid wallet (for NAVIO ride commissions)</p>' +
-        '<input id="swal-topup-amount" type="number" min="100" step="100" placeholder="Amount (FCFA, e.g. 5000)" class="swal2-input">' +
-        '<input id="swal-topup-notes" placeholder="Notes (e.g. Office Cash Deposit)" class="swal2-input">',
-      focusConfirm: false,
-      showCancelButton: true,
-      confirmButtonText: "Deposit Funds",
-      confirmButtonColor: "#0BBF5C",
-      cancelButtonText: "Cancel",
-      showLoaderOnConfirm: true,
-      preConfirm: async () => {
-        const popup = Swal.getPopup();
-        const amountEl = popup?.querySelector("#swal-topup-amount") || document.getElementById("swal-topup-amount");
-        const notesEl = popup?.querySelector("#swal-topup-notes") || document.getElementById("swal-topup-notes");
-        const rawAmount = amountEl?.value ? amountEl.value.trim() : "";
-        const notes = notesEl?.value ? notesEl.value.trim() : "";
-
-        const numAmount = Number(rawAmount);
-        if (!rawAmount || isNaN(numAmount) || numAmount <= 0) {
-          Swal.showValidationMessage("Please enter a valid amount greater than 0 FCFA");
-          return false;
-        }
-
-        try {
-          const res = await apiCall({
-            method: "POST",
-            url: "/driver/wallet/admin-topup",
-            data: {
-              driverProfileId: targetProfileId,
-              amount: numAmount,
-              notes,
-              reason: "Admin Manual Deposit",
-            },
-          });
-          return { amount: numAmount, notes, res };
-        } catch (apiErr) {
-          Swal.showValidationMessage(apiErr.message || "Failed to credit driver wallet");
-          return false;
-        }
-      },
-      allowOutsideClick: () => !Swal.isLoading(),
-    });
-
-    if (formValues && formValues.amount) {
-      // Instantly update the local wallet display in the open drawer
-      d.wallet = Number(d.wallet || 0) + Number(formValues.amount);
-      toast.success(
-        `Successfully credited ${Number(formValues.amount).toLocaleString()} FCFA to driver wallet`
-      );
-      dispatch(fetchDriverDetails(targetProfileId));
-      onStatusChanged?.();
-    }
   };
 
   return (
@@ -255,8 +158,9 @@ export default function TransporterDetailDrawer({
               className="flex-1 text-xs py-2"
               icon={Check}
               onClick={handleVerify}
+              disabled={!canVerify}
             >
-              Verify Ride Driver
+              {canVerify ? "Verify Ride Driver" : "Verify · Not allowed"}
             </Button>
           )}
           {(status === "PENDING" || status === "VERIFIED") && (
@@ -265,8 +169,9 @@ export default function TransporterDetailDrawer({
               className="flex-1 text-xs py-2"
               icon={XCircle}
               onClick={handleSuspend}
+              disabled={!canSuspend}
             >
-              Suspend Ride Driver
+              {canSuspend ? "Suspend Ride Driver" : "Suspend · Not allowed"}
             </Button>
           )}
         </div>
@@ -339,22 +244,13 @@ export default function TransporterDetailDrawer({
               {currencySign(d.totalEarnings || 0)}
             </p>
           </div>
-          <div className="rounded-xl border border-gray-100 bg-gray-50 p-2.5 text-center flex flex-col justify-between items-center">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-                Wallet
-              </p>
-              <p className={Number(d.wallet || 0) <= 0 ? "mt-0.5 text-sm font-extrabold text-rose-600" : "mt-0.5 text-sm font-extrabold text-gray-900"}>
-                {currencySign(d.wallet || 0)}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleAdminTopup}
-              className="mt-1 inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-[#0BBF5C] hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-200"
-            >
-              <PlusCircle className="size-3" /> Top Up
-            </button>
+          <div className="rounded-xl border border-gray-100 bg-gray-50 p-2.5 text-center">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+              Wallet
+            </p>
+            <p className={Number(d.wallet || 0) <= 0 ? "mt-0.5 text-sm font-extrabold text-rose-600" : "mt-0.5 text-sm font-extrabold text-gray-900"}>
+              {currencySign(d.wallet || 0)}
+            </p>
           </div>
         </div>
 

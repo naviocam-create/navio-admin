@@ -4,7 +4,7 @@ import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Check, XCircle, Star } from "lucide-react";
 import { BaseDrawer, Button, StatusBadge } from "@/Components/ui";
-import { customSwal as Swal } from "@/Components/ConfirmModal";
+import { hasAdminPermission } from "@/lib/adminPermissions";
 import DriverDocumentsCarousel from "./DriverDocumentsCarousel";
 import currencySign from "@/utils/currencySign";
 import { formatFullAddress } from "@/utils/addressFormatter";
@@ -57,18 +57,8 @@ export default function DriverDetailDrawer({
   const dispatch = useDispatch();
   const profile = useSelector((state) => state.user?.profile);
 
-  const isSuperAdmin =
-    Boolean(profile?.is_super_admin) ||
-    profile?.admin_role?.slug === "superadmin" ||
-    profile?.admin_role?.permissions?.includes("*");
-  const perms = Array.isArray(profile?.admin_role?.permissions)
-    ? profile.admin_role.permissions
-    : [];
-  const canVerify =
-    isSuperAdmin ||
-    perms.includes("*") ||
-    perms.includes("drivers:verify") ||
-    perms.includes("drivers:*");
+  const canVerify = hasAdminPermission(profile, "drivers:verify");
+  const canSuspend = hasAdminPermission(profile, "drivers:block");
 
   if (!selectedDriver) return null;
 
@@ -128,18 +118,7 @@ export default function DriverDetailDrawer({
   );
 
   const handleVerify = () => {
-    if (profile && !canVerify) {
-      Swal.fire({
-        title: "Not Authorized",
-        text: "You are not authorized to do it.",
-        icon: "warning",
-        isDanger: false,
-        confirmText: "OK",
-        confirmButtonText: "OK",
-        showCancelButton: false,
-      });
-      return;
-    }
+    if (!canVerify) return;
 
     dispatch(updateRideDriverStatus(d.id || d._id, "verify"))
       .then(() => {
@@ -150,18 +129,7 @@ export default function DriverDetailDrawer({
   };
 
   const handleSuspend = () => {
-    if (profile && !canVerify) {
-      Swal.fire({
-        title: "Not Authorized",
-        text: "You are not authorized to do it.",
-        icon: "warning",
-        isDanger: false,
-        confirmText: "OK",
-        confirmButtonText: "OK",
-        showCancelButton: false,
-      });
-      return;
-    }
+    if (!canSuspend) return;
 
     dispatch(updateRideDriverStatus(d.id || d._id, "suspend"))
       .then(() => {
@@ -190,8 +158,9 @@ export default function DriverDetailDrawer({
               className="flex-1 text-xs py-2"
               icon={Check}
               onClick={handleVerify}
+              disabled={!canVerify}
             >
-              Verify Delivery Driver
+              {canVerify ? "Verify Delivery Driver" : "Verify · Not allowed"}
             </Button>
           )}
           {(status === "PENDING" || status === "VERIFIED") && (
@@ -200,8 +169,9 @@ export default function DriverDetailDrawer({
               className="flex-1 text-xs py-2"
               icon={XCircle}
               onClick={handleSuspend}
+              disabled={!canSuspend}
             >
-              Suspend Delivery Driver
+              {canSuspend ? "Suspend Delivery Driver" : "Suspend · Not allowed"}
             </Button>
           )}
         </div>

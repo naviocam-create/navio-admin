@@ -670,7 +670,7 @@ export default function Dashboard({ children }) {
           />
         </Link>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-4 pb-4 scrollbar-thin">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-4 pb-4 [scrollbar-width:thin] [scrollbar-color:#65837a_transparent]">
           {isProfileLoading && !profile ? (
             <div className="space-y-2 py-2 animate-pulse">
               {[...Array(7)].map((_, i) => (

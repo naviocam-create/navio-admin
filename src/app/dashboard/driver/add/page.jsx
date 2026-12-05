@@ -34,6 +34,7 @@ import {
 } from "@/Components/ui";
 import { createDriver } from "@/redux/driversActions";
 import { apiCall } from "@/lib/apiCall";
+import { hasAdminPermission } from "@/lib/adminPermissions";
 import MapboxLocationPicker from "@/Components/MapboxLocationPicker";
 
 function AddDriverForm() {
@@ -42,7 +43,9 @@ function AddDriverForm() {
   const dispatch = useDispatch();
 
   const selectedModule = useSelector((state) => state.module?.selectedModule);
-  const { isAuthenticated } = useSelector((state) => state.user);
+  const { isAuthenticated, profile } = useSelector((state) => state.user);
+  const canManageDriver = hasAdminPermission(profile, "drivers:verify");
+  const canChangeStatus = hasAdminPermission(profile, "drivers:block");
 
   // Single unified Add/Edit Driver form: determine initial role from 'from' or 'module' param
   const fromParam = searchParams.get("from") || searchParams.get("module") || "";
@@ -259,6 +262,7 @@ function AddDriverForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!canManageDriver) return;
 
     if (!isRideDriver && !isFoodDriver) {
       toast.error("Please select at least one driver role (Ride Driver or Food Delivery Driver)");
@@ -397,7 +401,7 @@ function AddDriverForm() {
         address_support_letter: formData.address_support_letter || undefined,
         background_check_document: formData.background_check_document || undefined,
 
-        status: formData.status,
+        status: canChangeStatus ? formData.status : isEditMode ? undefined : "VERIFIED",
       };
 
       if (formData.password && formData.password.trim().length >= 6) {
@@ -975,6 +979,7 @@ function AddDriverForm() {
               value={formData.status}
               onChange={(e) => handleChange("status", e.target.value)}
               options={statusOptions}
+              disabled={!canManageDriver || !canChangeStatus}
             />
           </div>
         </div>
@@ -991,10 +996,11 @@ function AddDriverForm() {
           <Button
             type="submit"
             variant="primary"
+            disabled={!canManageDriver}
             loading={isSubmitting}
             icon={CheckCircle2}
           >
-            {isEditMode ? "Update Driver" : "Create & Verify Driver"}
+            {!canManageDriver ? "Save · Not allowed" : isEditMode ? "Update Driver" : "Create & Verify Driver"}
           </Button>
         </div>
       </form>

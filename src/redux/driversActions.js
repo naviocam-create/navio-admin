@@ -44,6 +44,7 @@ export const verifyDriver = (driverId) => async (dispatch) => {
     const res = await apiCall({
       method: "POST",
       url: `/verifyDriver/${driverId}`,
+      data: { verified: "VERIFIED" },
     });
 
     await dispatch(fetchAllDrivers());

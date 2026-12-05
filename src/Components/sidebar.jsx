@@ -60,9 +60,8 @@ export default function Sidebar({ activeModule }) {
 
   return (
     <aside
-      className={`${
-        isMenuOpen ? "translate-x-0" : "-translate-x-full"
-      } fixed top-0 left-0 z-40 w-64 h-screen transition-transform md:translate-x-0 bg-[#071317] shadow-xl`}
+      className={`${isMenuOpen ? "translate-x-0" : "-translate-x-full"
+        } fixed top-0 left-0 z-40 w-64 h-screen transition-transform md:translate-x-0 bg-[#071317] shadow-xl`}
     >
       <div className="p-4 border-b border-gray-800">
         <div className="h-12 flex items-center justify-center">
@@ -74,11 +73,10 @@ export default function Sidebar({ activeModule }) {
           <button
             key={item.label}
             onClick={() => handleNavigation(item.path)}
-            className={`w-full text-left flex items-center p-3 rounded-lg transition-colors duration-200 ${
-              item.label === activeModule
-                ? "bg-[#0BBF5C] text-white font-medium [&_svg]:!text-white"
-                : "text-gray-300 hover:bg-white/5 hover:text-white [&_svg]:text-[#0BBF5C]"
-            }`}
+            className={`w-full text-left flex items-center p-3 rounded-lg transition-colors duration-200 ${item.label === activeModule
+              ? "bg-[#0BBF5C] text-white font-medium [&_svg]:!text-white"
+              : "text-gray-300 hover:bg-white/5 hover:text-white [&_svg]:text-[#0BBF5C]"
+              }`}
           >
             <span className={item.label === activeModule ? "!text-white" : "text-[#0BBF5C]"}>
               {item.icon}

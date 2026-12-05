@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { useSelector } from "react-redux";
 import {
   Download,
   FileSpreadsheet,
@@ -19,6 +20,7 @@ import {
 import { toast } from "react-toastify";
 import axiosInstance from "@/lib/axiosInstance";
 import { useLanguage } from "@/hooks/use-language";
+import { hasAdminPermission } from "@/lib/adminPermissions";
 
 const I18N = {
   fr: {
@@ -147,6 +149,8 @@ export default function ReportExportDropdown({
   size = "md",
 }) {
   const { lang, t } = useLanguage();
+  const profile = useSelector((state) => state.user?.profile);
+  const canExport = hasAdminPermission(profile, "reports:export");
   const isFr = String(lang).toLowerCase().startsWith("fr") || String(lang).toLowerCase() === "fn";
   const txt = isFr ? I18N.fr : I18N.en;
 
@@ -184,7 +188,7 @@ export default function ReportExportDropdown({
   }, [isOpen]);
 
   const handleDownload = async (format) => {
-    if (downloadingFormat) return;
+    if (!canExport || downloadingFormat) return;
 
     if (preset === "custom" && (!startDate || !endDate)) {
       toast.warning(txt.dateWarning);
@@ -266,8 +270,9 @@ export default function ReportExportDropdown({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        disabled={!!downloadingFormat}
-        className={`inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white font-semibold text-gray-800 shadow-xs transition-all hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0BBF5C]/30 disabled:opacity-50 cursor-pointer ${
+        disabled={!canExport || !!downloadingFormat}
+        title={!canExport ? (isFr ? "Export non autorisé" : "Export not allowed") : undefined}
+        className={`inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white font-semibold text-gray-800 shadow-xs transition-all hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0BBF5C]/30 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${
           size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm"
         }`}
       >
@@ -285,7 +290,7 @@ export default function ReportExportDropdown({
       </button>
 
       {/* Dropdown Menu */}
-      {isOpen && (
+      {isOpen && canExport && (
         <div className="absolute right-0 mt-2 w-84 sm:w-96 rounded-2xl border border-gray-200 bg-white p-4 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
           {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b border-gray-100">

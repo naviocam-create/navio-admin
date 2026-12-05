@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import {
   MapPin,
   RefreshCw,
@@ -24,6 +23,7 @@ import {
 } from "@/redux/driversActions";
 import {
   PageHeader,
+  Button,
   StatTile,
   SearchInput,
   SelectInput,
@@ -32,6 +32,7 @@ import {
   TablePagination,
 } from "@/Components/ui";
 import { customSwal as Swal } from "@/Components/ConfirmModal";
+import { hasAdminPermission } from "@/lib/adminPermissions";
 import TransporterDetailDrawer from "./TransporterDetailDrawer";
 import ReportExportDropdown from "@/Components/reports/ReportExportDropdown";
 
@@ -49,7 +50,11 @@ export default function TransporterPage() {
 
   const router = useRouter();
   const dispatch = useDispatch();
-  const { isAuthenticated } = useSelector((state) => state.user);
+  const { isAuthenticated, profile } = useSelector((state) => state.user);
+  const canRead = hasAdminPermission(profile, "drivers:read");
+  const canManageDriver = hasAdminPermission(profile, "drivers:verify");
+  const canDelete = hasAdminPermission(profile, "drivers:block");
+  const canExport = hasAdminPermission(profile, "reports:export");
   const {
     drivers,
     loading: driversLoading,
@@ -65,9 +70,10 @@ export default function TransporterPage() {
   useEffect(() => {
     if (!isAuthenticated) {
       router.replace("/");
+      return;
     }
-    dispatch(fetchAllDrivers(page - 1, rowsPerPage));
-  }, [isAuthenticated, router, dispatch, page, rowsPerPage]);
+    if (canRead) dispatch(fetchAllDrivers(page - 1, rowsPerPage));
+  }, [isAuthenticated, canRead, router, dispatch, page, rowsPerPage]);
 
   useEffect(() => {
     if (driversError) {
@@ -76,16 +82,19 @@ export default function TransporterPage() {
   }, [driversError]);
 
   const refresh = () => {
+    if (!canRead) return;
     dispatch(fetchAllDrivers(page - 1, rowsPerPage));
   };
 
   const openDriverDetails = (driver) => {
+    if (!canRead) return;
     dispatch(fetchDriverDetails(driver.id || driver._id));
     setSelectedDriver(driver);
     setIsDrawerOpen(true);
   };
 
   const handleDriverLocation = (driver) => {
+    if (!canRead) return;
     const loc =
       driver.location && driver.location.coordinates
         ? `${driver.location.coordinates[0]}, ${driver.location.coordinates[1]}`
@@ -102,6 +111,7 @@ export default function TransporterPage() {
   };
 
   const handleDeleteDriver = async (driver) => {
+    if (!canDelete) return;
     const name = driver.name || driver.username || "this driver";
     const result = await Swal.fire({
       title: "Delete Driver Profile?",
@@ -128,6 +138,7 @@ export default function TransporterPage() {
   };
 
   const openEditModal = (driver) => {
+    if (!canManageDriver) return;
     const dId = driver?.id || driver?._id;
     router.push(`/dashboard/driver/add?id=${dId}&from=transporter`);
   };
@@ -151,6 +162,7 @@ export default function TransporterPage() {
   });
 
   const exportCsv = () => {
+    if (!canExport) return;
     const header = ["ID", "Name", "Phone", "Wallet (FCFA)", "Status", "Registered"];
     const lines = filteredDrivers.map((d) =>
       [
@@ -183,12 +195,14 @@ export default function TransporterPage() {
         actions={
           <div className="flex items-center gap-2">
             <ReportExportDropdown domain="earnings" />
-            <Link
-              href="/dashboard/driver/add?from=transporter"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0BBF5C] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#09a650]"
+            <Button
+              icon={Plus}
+              disabled={!canManageDriver}
+              title={canManageDriver ? undefined : "Add Ride Driver · Not allowed"}
+              onClick={() => router.push("/dashboard/driver/add?from=transporter")}
             >
-              <Plus className="h-4 w-4" /> Add Ride Driver
-            </Link>
+              Add Ride Driver
+            </Button>
           </div>
         }
       />
@@ -264,8 +278,9 @@ export default function TransporterPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={refresh}
-            title="Refresh"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-700 transition-colors hover:bg-gray-100"
+            disabled={!canRead || driversLoading}
+            title={canRead ? "Refresh" : "Refresh · Not allowed"}
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RefreshCw
               className={`h-4 w-4 ${driversLoading ? "animate-spin" : ""}`}
@@ -273,8 +288,8 @@ export default function TransporterPage() {
           </button>
           <button
             onClick={exportCsv}
-            disabled={!filteredDrivers.length}
-            title="Export CSV"
+            disabled={!canExport || !filteredDrivers.length}
+            title={canExport ? "Export CSV" : "Export CSV · Not allowed"}
             className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Download className="h-4 w-4" />
@@ -414,8 +429,9 @@ export default function TransporterPage() {
                           <button
                             type="button"
                             onClick={() => handleDriverLocation(driver)}
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-600 transition-colors hover:border-[#0BBF5C] hover:bg-[#0BBF5C]/10 hover:text-[#0BBF5C]"
-                            title="View GPS Location"
+                            disabled={!canRead}
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-600 transition-colors hover:border-[#0BBF5C] hover:bg-[#0BBF5C]/10 hover:text-[#0BBF5C] disabled:cursor-not-allowed disabled:opacity-50"
+                            title={canRead ? "View GPS Location" : "View GPS Location · Not allowed"}
                           >
                             <MapPin className="h-4 w-4" />
                           </button>
@@ -423,19 +439,22 @@ export default function TransporterPage() {
                             variant="view"
                             size="sm"
                             onClick={() => openDriverDetails(driver)}
-                            title="View Details (Drawer)"
+                            disabled={!canRead}
+                            title={canRead ? "View Details (Drawer)" : "View Details · Not allowed"}
                           />
                           <IconButton
                             variant="edit"
                             size="sm"
                             onClick={() => openEditModal(driver)}
-                            title="Edit Driver"
+                            disabled={!canManageDriver}
+                            title={canManageDriver ? "Edit Driver" : "Edit Driver · Not allowed"}
                           />
                           <IconButton
                             variant="delete"
                             size="sm"
                             onClick={() => handleDeleteDriver(driver)}
-                            title="Delete"
+                            disabled={!canDelete}
+                            title={canDelete ? "Delete" : "Delete Driver · Not allowed"}
                           />
                         </div>
                       </td>

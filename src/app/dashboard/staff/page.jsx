@@ -62,6 +62,7 @@ export default function StaffPage() {
   const [activeTab, setActiveTab] = useState("staff"); // "staff" | "roles"
   const [staffList, setStaffList] = useState([]);
   const [rolesList, setRolesList] = useState([]);
+  const financeRole = rolesList.find((role) => role.slug === "financeadmin");
   const [allPermissions, setAllPermissions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -839,7 +840,11 @@ export default function StaffPage() {
             <FcfaIcon className="h-5 w-5 text-emerald-600" />
           </div>
           <div className="text-2xl font-bold text-gray-900 mt-2">
-            25 000 FCFA
+            {!financeRole
+              ? "—"
+              : financeRole.max_refund_limit == null
+                ? (isFr ? "Sans plafond" : "Unlimited")
+                : `${financeRole.max_refund_limit.toLocaleString(isFr ? "fr" : "en")} FCFA`}
           </div>
           <p className="text-[11px] text-gray-500 mt-1">
             {isFr ? "Plafond max remboursement Finance" : "Finance Admin max refund cap"}
