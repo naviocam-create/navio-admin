@@ -2,7 +2,7 @@ import axios from "axios";
 import Cookies from "js-cookie";
 import { customSwal } from "@/Components/ConfirmModal";
 
-const ConstantsUrl = process.env.NEXT_PUBLIC_API_URL;
+const ConstantsUrl = process.env.NEXT_PUBLIC_API_URL || "https://staging.navio.cam/v1/api";
 
 export const getStoredAuthToken = () => {
   if (typeof window === "undefined") return null;
