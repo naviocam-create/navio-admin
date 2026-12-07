@@ -56,6 +56,10 @@ function pageItems(current, total) {
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
+function formatWalletXaf(amount) {
+  return Number.isFinite(amount) ? `${amount.toLocaleString()} FCFA` : "—";
+}
+
 export default function CustomersPage() {
   const { t } = useLanguage();
 
@@ -263,7 +267,7 @@ export default function CustomersPage() {
       c.total_spent,
       c.total_earned,
       c.total_referrals,
-      c.wallet,
+      c.wallet_xaf,
       c.status,
       c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "",
     ]);
@@ -608,7 +612,7 @@ export default function CustomersPage() {
 
                     {/* WALLET */}
                     <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium text-gray-700">
-                      {Number(c.wallet || 0).toLocaleString()} FCFA
+                      {formatWalletXaf(c.wallet_xaf)}
                     </td>
 
                     {/* STATUS PILL - Same as Restaurant Status */}
@@ -821,7 +825,11 @@ export default function CustomersPage() {
                   {t("Wallet")}
                 </p>
                 <p className="mt-1 text-xs font-bold text-gray-900">
-                  {Number(selectedCustomer.wallet || 0).toLocaleString()} FCFA
+                  {formatWalletXaf(
+                    customerDetails?.customer?._id === selectedCustomer._id
+                      ? customerDetails.customer.wallet_xaf
+                      : selectedCustomer.wallet_xaf
+                  )}
                 </p>
               </div>
 
