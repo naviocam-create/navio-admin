@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { ChevronDown, Search, Check } from "lucide-react";
+import { useLanguage } from "@/hooks/use-language";
 import {
   COUNTRIES,
   TOP_COUNTRY_CODES,
@@ -21,6 +22,7 @@ export function CountryCodePicker({
   className = "",
   buttonClassName = "",
 }) {
+  const { lang, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const containerRef = useRef(null);
@@ -76,16 +78,23 @@ export function CountryCodePicker({
     return TOP_COUNTRY_CODES.map((code) => getCountry(code)).filter(Boolean);
   }, []);
 
+  const countryNames = useMemo(() => (
+    lang === "fr" && typeof Intl.DisplayNames === "function"
+      ? new Intl.DisplayNames(lang, { type: "region", fallback: "none" })
+      : null
+  ), [lang]);
+
   const filteredCountries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase().replace(/^\+/, "");
     if (!q) return COUNTRIES;
     return COUNTRIES.filter(
       (c) =>
         c.name.toLowerCase().includes(q) ||
+        countryNames?.of(c.code)?.toLowerCase().includes(q) ||
         c.code.toLowerCase().includes(q) ||
         c.dial.startsWith(q)
     );
-  }, [searchQuery]);
+  }, [countryNames, searchQuery]);
 
   const handleSelect = (country) => {
     if (onChange) {
@@ -96,7 +105,7 @@ export function CountryCodePicker({
   };
 
   return (
-    <div ref={containerRef} className={`relative inline-block ${className}`}>
+    <div ref={containerRef} translate="no" className={`relative inline-block ${className}`}>
       <button
         type="button"
         disabled={disabled}
@@ -108,7 +117,9 @@ export function CountryCodePicker({
         <span
           className="text-base leading-none shrink-0"
           role="img"
-          aria-label={currentCountry?.name}
+          aria-label={/^[a-z]{2}$/i.test(currentCountry?.code || "")
+            ? countryNames?.of(currentCountry.code) ?? currentCountry.name
+            : currentCountry?.name}
         >
           {currentCountry?.flag}
         </span>
@@ -132,7 +143,7 @@ export function CountryCodePicker({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search country or code..."
+              placeholder={t("Search country or code...")}
               className="w-full rounded-xl bg-slate-50 pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 outline-none border border-transparent focus:border-[#0BBF5C] focus:bg-white transition-all"
             />
           </div>
@@ -143,7 +154,7 @@ export function CountryCodePicker({
             {!searchQuery.trim() && (
               <div className="pb-1.5">
                 <span className="block px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Popular
+                  {t("Popular")}
                 </span>
                 <div className="space-y-0.5">
                   {popularCountries.map((c) => {
@@ -163,7 +174,7 @@ export function CountryCodePicker({
                           <span className="text-base leading-none shrink-0">
                             {c.flag}
                           </span>
-                          <span className="truncate">{c.name}</span>
+                          <span className="truncate">{countryNames?.of(c.code) ?? c.name}</span>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0 ml-2">
                           <span className="font-mono text-slate-400 text-xs">
@@ -184,13 +195,13 @@ export function CountryCodePicker({
             <div className="pt-1 space-y-0.5">
               {!searchQuery.trim() && (
                 <span className="block px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  All Countries ({filteredCountries.length})
+                  {t("All Countries ({count})", { count: filteredCountries.length })}
                 </span>
               )}
 
               {filteredCountries.length === 0 ? (
                 <div className="px-3 py-6 text-center text-xs text-slate-400">
-                  No countries matching &ldquo;{searchQuery}&rdquo;
+                  {t("No countries matching “{query}”", { query: searchQuery })}
                 </div>
               ) : (
                 filteredCountries.map((c) => {
@@ -210,7 +221,7 @@ export function CountryCodePicker({
                         <span className="text-base leading-none shrink-0">
                           {c.flag}
                         </span>
-                        <span className="truncate">{c.name}</span>
+                        <span className="truncate">{countryNames?.of(c.code) ?? c.name}</span>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0 ml-2">
                         <span className="font-mono text-slate-400 text-xs">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import React from "react";
 import {
   CarFront,
@@ -15,6 +16,7 @@ import currencySign from "@/utils/currencySign";
 import { BaseDrawer, Button } from "@/Components/ui";
 
 export default function VehicleDetailModal({ selectedTruck, isMicro, onClose }) {
+  const { lang, t: translate } = useLanguage();
   if (!selectedTruck) return null;
 
   const t = selectedTruck;
@@ -162,10 +164,10 @@ export default function VehicleDetailModal({ selectedTruck, isMicro, onClose }) 
               <Tag className="h-4 w-4 text-emerald-600" /> Added On
             </div>
             <div className="mt-1.5 text-base font-semibold text-gray-900">
-              {t.createdAt ? new Date(t.createdAt).toLocaleDateString() : "—"}
+              {t.createdAt ? new Date(t.createdAt).toLocaleDateString(lang) : "—"}
             </div>
             <div className="text-xs text-gray-500">
-              {t.updatedAt ? `Updated ${new Date(t.updatedAt).toLocaleDateString()}` : ""}
+              {t.updatedAt ? translate("Updated {date}", { date: new Date(t.updatedAt).toLocaleDateString(lang) }) : ""}
             </div>
           </div>
         </div>

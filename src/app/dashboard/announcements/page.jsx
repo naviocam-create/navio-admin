@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import { useEffect, useState, useCallback } from "react";
 import axiosInstance from "@/lib/axiosInstance";
 import {
@@ -62,6 +63,7 @@ function isExpired(row) {
 }
 
 export default function AnnouncementsPage() {
+  const { t } = useLanguage();
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -258,7 +260,7 @@ export default function AnnouncementsPage() {
                     <td className="px-6 py-4">
                       {isExpired(row) ? (
                         <span
-                          title={`Expired on ${fmt(row.expires_at)} — Hidden from website`}
+                          title={t("Expired on {date} — Hidden from website", { date: fmt(row.expires_at) })}
                           className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700"
                         >
                           <EyeOff className="h-3.5 w-3.5" /> Expired (Hidden)

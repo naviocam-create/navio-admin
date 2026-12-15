@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import React from "react";
 import { BaseDrawer } from "@/Components/ui";
 import currencySign from "@/utils/currencySign";
@@ -11,11 +12,12 @@ export default function CouponHistoryDrawer({
   redemptions,
   loading,
 }) {
+  const { t } = useLanguage();
   return (
     <BaseDrawer
       isOpen={isOpen}
       onClose={onClose}
-      title={`Redemptions — ${coupon?.code || ""}`}
+      title={t("Redemptions — {code}", { code: coupon?.code || "" })}
       subtitle={`Audit log of customers who applied coupon "${coupon?.name || ""}"`}
       size="md"
     >

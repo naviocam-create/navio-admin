@@ -81,6 +81,7 @@ function StatTile({ label, value, valueClass = "text-gray-900", footer, icon: Ic
 }
 
 export default function OrdersPage() {
+  const { lang, t } = useLanguage();
   const selectedModule = useSelector((state) => state.module.selectedModule);
   const [orders, setOrders] = useState([]);
   const [page, setPage] = useState(1);
@@ -115,7 +116,7 @@ export default function OrdersPage() {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Failed to download invoice:", err);
-      alert("Failed to download invoice. Please try again.");
+      alert(t("Failed to download invoice. Please try again."));
     } finally {
       setDownloadingId(null);
     }
@@ -136,7 +137,6 @@ export default function OrdersPage() {
   const moduleType = selectedModule?.type; // food | ride
   const isRide = moduleType === "ride";
   const entityLabel = isRide ? "Rides" : "Orders";
-  const entitySingular = isRide ? "Ride" : "Order";
 
   const listEndpoint = useMemo(() => {
     if (moduleType === "food") return "/admin/food/orders";
@@ -431,7 +431,7 @@ export default function OrdersPage() {
             <thead className="border-y border-gray-200 bg-gray-50">
               <tr>
                 <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  {`${entitySingular} ID`}
+                  {isRide ? t("Ride ID") : t("Order ID")}
                 </th>
                 <th className="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   Date & Time
@@ -461,7 +461,7 @@ export default function OrdersPage() {
               ) : filteredOrders.length === 0 ? (
                 <tr>
                   <td className="px-6 py-8 text-sm text-gray-500" colSpan={7}>
-                    {`No ${entityLabel.toLowerCase()} found`}
+                    {isRide ? t("No rides found") : t("No orders found")}
                   </td>
                 </tr>
               ) : (
@@ -536,7 +536,7 @@ export default function OrdersPage() {
                         {displayOrderId(row)}
                       </td>
                       <td className="whitespace-nowrap px-6 py-4">
-                        <div className="text-sm text-gray-800">{valid ? d.toLocaleDateString() : "-"}</div>
+                        <div className="text-sm text-gray-800">{valid ? d.toLocaleDateString(lang) : "-"}</div>
                         <div className="text-xs text-gray-400">{valid ? d.toLocaleTimeString() : ""}</div>
                       </td>
                       <td className="whitespace-nowrap px-6 py-4">
@@ -776,7 +776,7 @@ export default function OrdersPage() {
           <div className="fixed inset-0 bg-[rgba(0,0,0,0.45)] z-50 flex items-center justify-center p-4" onClick={() => setDetailItem(null)}>
             <div className="bg-white w-full max-w-2xl rounded-xl shadow-xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
               <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">{`${entitySingular} Details`}</h3>
+                <h3 className="text-lg font-semibold text-gray-900">{isRide ? t("Ride Details") : t("Order Details")}</h3>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => downloadInvoice(detailItem)}
@@ -1243,14 +1243,15 @@ function formatRideDuration(rawDuration, record) {
 /* Rides carry their own flat fields (source/destination strings, price,
    service_fee, delivery_tip, final_price) rather than an items array. */
 function RideDetail({ record, formatDateTime }) {
+  const { t } = useLanguage();
   const stops = Array.isArray(record?.stops) ? record.stops : [];
   const billRows = [
     { label: "Base Fare", value: record?.price },
     {
       label: record?.applied_offer?.name
-        ? `Discount (${record.applied_offer.name})`
+        ? t("Discount ({code})", { code: record.applied_offer.name })
         : record?.coupon_code
-        ? `Discount (${record.coupon_code})`
+        ? t("Discount ({code})", { code: record.coupon_code })
         : "Discount",
       value: record?.discount ? `-${record.discount}` : null,
     },
@@ -1281,7 +1282,7 @@ function RideDetail({ record, formatDateTime }) {
             </div>
             {stops.map((stop, idx) => (
               <div key={idx}>
-                <div className="text-[11px] text-gray-400 uppercase tracking-wide">Stop {idx + 1}</div>
+                <div className="text-[11px] text-gray-400 uppercase tracking-wide">{t("Stop {number}", { number: idx + 1 })}</div>
                 <div className="text-gray-900">{stop?.address || "-"}</div>
               </div>
             ))}
@@ -1327,7 +1328,7 @@ function RideDetail({ record, formatDateTime }) {
         {record?.commission_amount != null ? (
           <Fact
             icon={FcfaIcon}
-            label={`Platform Commission${
+            label={`${t("Platform Commission")}${
               (() => {
                 const fare = Number(record?.final_price ?? record?.price ?? record?.amount ?? 0);
                 const commAmt = Number(record.commission_amount);
@@ -1350,7 +1351,7 @@ function RideDetail({ record, formatDateTime }) {
         {record?.driver_payout != null ? (
           <Fact
             icon={FcfaIcon}
-            label={`Driver Payout${
+            label={`${t("Driver Payout")}${
               (() => {
                 const fare = Number(record?.final_price ?? record?.price ?? record?.amount ?? 0);
                 const commAmt = Number(record.commission_amount || 0);
@@ -1375,7 +1376,7 @@ function RideDetail({ record, formatDateTime }) {
       {record?.cancel_reason || record?.cancellation_reason ? (
         <div className="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-sm text-red-700">
           <span className="font-medium">
-            Cancelled {record?.cancelled_by ? `by ${record.cancelled_by}` : ""}:{" "}
+            {record?.cancelled_by ? t("Cancelled by {actor}:", { actor: t(record.cancelled_by) }) : t("Cancelled:")}{" "}
           </span>
           {record?.cancellation_reason || record?.cancel_reason}
           {record?.cancellation_counted !== undefined ? (

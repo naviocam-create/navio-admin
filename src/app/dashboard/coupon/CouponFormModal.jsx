@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -37,6 +38,7 @@ export default function CouponFormModal({
   editingCoupon,
   moduleService = "FOOD",
 }) {
+  const { t } = useLanguage();
   const dispatch = useDispatch();
   const { loading } = useSelector((state) => state.foodCoupons);
 
@@ -153,7 +155,7 @@ export default function CouponFormModal({
     <BaseModal
       isOpen={isOpen}
       onClose={onClose}
-      title={editingCoupon ? "Edit Coupon" : `Create ${activeService === "RIDE" ? "Ride" : "Food"} Coupon`}
+      title={t(editingCoupon ? "Edit Coupon" : activeService === "RIDE" ? "Create Ride Coupon" : "Create Food Coupon")}
       subtitle={`Configure discount coupon applicable exclusively to ${activeService === "RIDE" ? "rides" : "food orders"}`}
       size="lg"
       footer={

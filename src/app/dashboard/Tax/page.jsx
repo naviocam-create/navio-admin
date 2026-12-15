@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import React, { useEffect, useRef, useState } from "react";
 import {
   CarFront,
@@ -65,6 +66,7 @@ const MODULES = [
 ];
 
 export default function TaxPage() {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState("tax");
   const [taxInput, settaxInput] = useState({
     foodTaxRate: "",
@@ -514,7 +516,7 @@ export default function TaxPage() {
                 {/* Field 1: Standard Delivery Fee */}
                 <div className="space-y-3">
                   <NumberInput
-                    label={`Fixed Delivery Fee (${CURRENCY_SIGN.trim()})`}
+                    label={t("Fixed Delivery Fee ({currency})", { currency: CURRENCY_SIGN.trim() })}
                     min="0"
                     step="any"
                     required
@@ -554,7 +556,7 @@ export default function TaxPage() {
                 {/* Field 2: Free Delivery Minimum Order Amount (Optional) */}
                 <div className="space-y-3">
                   <NumberInput
-                    label={`Minimum Order for Free Delivery (${CURRENCY_SIGN.trim()}) (Optional)`}
+                    label={t("Minimum Order for Free Delivery ({currency}) (Optional)", { currency: CURRENCY_SIGN.trim() })}
                     min="0"
                     step="any"
                     suffix={CURRENCY_SIGN.trim()}
@@ -599,7 +601,7 @@ export default function TaxPage() {
                   {/* Field 1: Per-KM Rate */}
                   <div className="space-y-3">
                     <NumberInput
-                      label={`Rate Per Kilometer (${CURRENCY_SIGN.trim()}/km)`}
+                      label={t("Rate Per Kilometer ({currency}/km)", { currency: CURRENCY_SIGN.trim() })}
                       min="0"
                       step="any"
                       required
@@ -639,7 +641,7 @@ export default function TaxPage() {
                   {/* Field 2: Free Delivery Minimum Order Amount (Optional) */}
                   <div className="space-y-3">
                     <NumberInput
-                      label={`Minimum Order for Free Delivery (${CURRENCY_SIGN.trim()}) (Optional)`}
+                      label={t("Minimum Order for Free Delivery ({currency}) (Optional)", { currency: CURRENCY_SIGN.trim() })}
                       min="0"
                       step="any"
                       suffix={CURRENCY_SIGN.trim()}
@@ -810,7 +812,7 @@ export default function TaxPage() {
                     </div>
                     <p className="text-[11px] text-emerald-700 font-semibold pt-1">
                       {Number(taxInput.freeDeliveryMinimumAmount || 0) > 0
-                        ? `⭐ Subtotal ≥ ${currencySign(taxInput.freeDeliveryMinimumAmount)} automatically unlocks FREE delivery.`
+                        ? t("⭐ Subtotal ≥ {amount} automatically unlocks FREE delivery.", { amount: currencySign(taxInput.freeDeliveryMinimumAmount) })
                         : "No minimum order free delivery threshold set."}
                     </p>
                   </div>

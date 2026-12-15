@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import React, { useEffect, useState } from "react";
 import {
   CreditCard,
@@ -48,6 +49,7 @@ const METHODS = [
 ];
 
 export default function RidePaymentOptionsPage() {
+  const { t } = useLanguage();
   const [onlinePayment, setOnlinePayment] = useState(false);
   const [cashPayment, setCashPayment] = useState(false);
   const [stripePayment, setStripePayment] = useState(false);
@@ -281,7 +283,7 @@ export default function RidePaymentOptionsPage() {
                 ? "All payment methods will be available on website and apps"
                 : selected.length === 2
                 ? "Selected methods will be shown on passenger app & website"
-                : `Only ${selected[0]} will be available`}
+                : t("Only {method} will be available", { method: selected[0] })}
             </span>
           </div>
         ) : (

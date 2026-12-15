@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   CloudUpload,
@@ -42,6 +43,7 @@ import {
 const MAX_TITLE = 60;
 
 export default function RidesCarousel() {
+  const { t } = useLanguage();
   const fileInputRef = useRef(null);
   const [carouselImg, setCarouselImg] = useState([]);
 
@@ -276,7 +278,7 @@ export default function RidesCarousel() {
       }
       if (applyOn === "ONLY_FIRST_RIDE" && activeFirstRideOffer) {
         toast.error(
-          `Only one First Ride offer can be active at a time. "${activeFirstRideOffer.name}" is already active.`
+          t("Only one First Ride offer can be active at a time. \"{name}\" is already active.", { name: activeFirstRideOffer.name })
         );
         return;
       }
@@ -337,8 +339,8 @@ export default function RidesCarousel() {
     if (ok) {
       toast.success(
         editingItem !== null
-          ? `${category === "offer" ? "Offer" : "Banner"} updated`
-          : `${category === "offer" ? "Offer" : "Banner"} published`
+          ? t("{type} updated", { type: t(category === "offer" ? "Offer" : "Banner") })
+          : t("{type} published", { type: t(category === "offer" ? "Offer" : "Banner") })
       );
       resetForm();
       setView("list");
@@ -487,8 +489,8 @@ export default function RidesCarousel() {
                 const isPercentage = item.offerType !== "flat";
                 const offerLabel = isOffer
                   ? isPercentage
-                    ? `${item.offerValue || 0}% OFF`
-                    : `${item.offerValue || 0} FCFA OFF`
+                    ? t("{value}% OFF", { value: item.offerValue || 0 })
+                    : t("{value} FCFA OFF", { value: item.offerValue || 0 })
                   : null;
 
                 const ruleLabel = isOffer
@@ -644,8 +646,8 @@ export default function RidesCarousel() {
       <PageHeader
         title={
           isEditing
-            ? `Edit ${isOffer ? "Offer" : "Banner"}`
-            : `Add New ${isOffer ? "Offer" : "Banner"}`
+            ? t("Edit {type}", { type: t(isOffer ? "Offer" : "Banner") })
+            : t("Add New {type}", { type: t(isOffer ? "Offer" : "Banner") })
         }
         description="Configure promotional carousel banners or ride discount offers for the mobile rides module."
         actions={
@@ -830,8 +832,8 @@ export default function RidesCarousel() {
                   {isOffer && offerValue && Number(offerValue) > 0 && (
                     <span className="absolute top-2 right-2 rounded-md bg-[#0BBF5C] text-white px-2 py-0.5 text-xs font-black shadow-md">
                       {offerType === "percentage"
-                        ? `${offerValue}% OFF`
-                        : `${offerValue} FCFA OFF`}
+                        ? t("{value}% OFF", { value: offerValue })
+                        : t("{value} FCFA OFF", { value: offerValue })}
                     </span>
                   )}
                 </div>
@@ -844,7 +846,7 @@ export default function RidesCarousel() {
                       {applyOn === "ONLY_FIRST_RIDE"
                         ? "• Valid on 1st ride only"
                         : applyOn === "FIRST_N_RIDES"
-                        ? `• Valid on first ${firstNRidesCount || 5} rides`
+                        ? t("• Valid on first {count} rides", { count: firstNRidesCount || 5 })
                         : applyOn === "AFTER_FIRST_RIDE"
                         ? "• Valid on rides after 1st ride"
                         : "• Valid on all rides"}
@@ -950,7 +952,7 @@ export default function RidesCarousel() {
 
               <div>
                 <NumberInput
-                  label={`Offer Discount Value (${offerType === "percentage" ? "%" : "FCFA"})`}
+                  label={t("Offer Discount Value ({unit})", { unit: offerType === "percentage" ? "%" : "FCFA" })}
                   required
                   min={1}
                   max={offerType === "percentage" ? 100 : undefined}
@@ -1108,8 +1110,8 @@ export default function RidesCarousel() {
             icon={isEditing ? SquarePen : Plus}
           >
             {isEditing
-              ? `Update ${isOffer ? "Offer" : "Banner"}`
-              : `Publish ${isOffer ? "Offer" : "Banner"}`}
+              ? t("Update {type}", { type: t(isOffer ? "Offer" : "Banner") })
+              : t("Publish {type}", { type: t(isOffer ? "Offer" : "Banner") })}
           </Button>
         </div>
       </form>

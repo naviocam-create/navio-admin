@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import {
   Users,
@@ -248,6 +249,7 @@ function GrowthBadge({ value }) {
    MAIN DASHBOARD COMPONENT
 ══════════════════════════════════════════════════════════════════ */
 export default function Dashboard() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { isAuthenticated } = useSelector((s) => s.user);
   const selectedModule = useSelector((s) => s.module.selectedModule);
@@ -415,7 +417,7 @@ export default function Dashboard() {
               <p className="text-xs text-slate-500 mt-0.5">
                 <span>
                   {stats.taxRate > 0
-                    ? `Platform Tax: ${stats.taxRate}% • Real-time performance overview & volume analytics`
+                    ? t("Platform Tax: {rate}% • Real-time performance overview & volume analytics", { rate: stats.taxRate })
                     : "Real-time performance overview & volume analytics"}
                 </span>
               </p>

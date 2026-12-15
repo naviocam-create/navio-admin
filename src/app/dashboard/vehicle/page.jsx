@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import { useEffect, useState } from "react";
 import {
   Truck,
@@ -49,6 +50,7 @@ const TABS = [
 ];
 
 export default function Dashboard({ moduleName = "Vehicle" }) {
+  const { lang, t } = useLanguage();
   const selectedModule = useSelector((state) => state.module?.selectedModule);
   const currentModuleType = selectedModule?.type || "ride";
 
@@ -374,7 +376,7 @@ export default function Dashboard({ moduleName = "Vehicle" }) {
                         <div className="text-base font-medium text-gray-900">{item.name}</div>
                         <div className="text-xs text-gray-400">
                           {micro ? "Micro-mobility" : "Standard fleet"}
-                          {item.createdAt ? ` · added ${new Date(item.createdAt).toLocaleDateString()}` : ""}
+                          {item.createdAt ? t(" · added {date}", { date: new Date(item.createdAt).toLocaleDateString(lang) }) : ""}
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-6 py-4">

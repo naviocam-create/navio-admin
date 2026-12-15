@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLanguage } from "@/hooks/use-language";
 import {
   Compass,
   ArrowLeft,
@@ -11,13 +12,13 @@ import {
   Receipt,
   Settings,
   Home,
-  Navigation,
   Radio,
   Sparkles,
 } from "lucide-react";
 
 export default function Custom404() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   const handleGoBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -63,7 +64,7 @@ export default function Custom404() {
   ];
 
   return (
-    <div className="relative min-h-screen bg-[#070D10] text-white flex flex-col justify-between overflow-hidden selection:bg-[#0BBF5C]/30 selection:text-[#0BBF5C]">
+    <div translate="no" className="relative min-h-screen bg-[#070D10] text-white flex flex-col justify-between overflow-hidden selection:bg-[#0BBF5C]/30 selection:text-[#0BBF5C]">
       {/* Background Radial Glow & Futuristic Tech Grid */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(11,191,92,0.18)_0%,rgba(7,13,16,0)_65%)]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#16382a_1px,transparent_1px)] [background-size:28px_28px] opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_35%,#000_60%,transparent_100%)]" />
@@ -87,7 +88,7 @@ export default function Custom404() {
             <div className="hidden sm:flex items-center gap-2 border-l border-white/10 pl-3">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#0BBF5C] animate-ping" />
-                Operations Console
+                {t("Operations Console")}
               </span>
             </div>
           </Link>
@@ -97,7 +98,7 @@ export default function Custom404() {
             className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-gray-200 backdrop-blur-md transition-all hover:bg-white/[0.08] hover:border-emerald-500/40 hover:text-white shadow-sm"
           >
             <Home className="h-3.5 w-3.5 text-[#0BBF5C]" />
-            Dashboard
+            {t("Dashboard")}
           </Link>
         </div>
       </header>
@@ -130,7 +131,7 @@ export default function Custom404() {
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-950/50 px-3.5 py-1 text-xs font-bold text-emerald-300 shadow-sm">
               <Radio className="h-3 w-3 text-[#00D26A] animate-pulse" />
-              <span>OUT OF BOUNDS • ROUTE NOT FOUND</span>
+              <span>{t("OUT OF BOUNDS • ROUTE NOT FOUND")}</span>
             </div>
 
             <div className="relative">
@@ -140,11 +141,11 @@ export default function Custom404() {
             </div>
 
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              You&apos;ve Gone Off the Grid
+              {t("You've Gone Off the Grid")}
             </h2>
 
             <p className="max-w-md mx-auto text-sm sm:text-base text-gray-400 leading-relaxed">
-              The page you are looking for does not exist, was moved, or the URL endpoint is invalid in the Navio portal.
+              {t("The page you are looking for does not exist, was moved, or the URL endpoint is invalid in the Navio portal.")}
             </p>
           </div>
 
@@ -155,7 +156,7 @@ export default function Custom404() {
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-gray-200 backdrop-blur-md transition-all hover:bg-white/[0.09] hover:border-white/25 hover:text-white active:scale-95 shadow-sm"
             >
               <ArrowLeft className="h-4 w-4" />
-              Go Back
+              {t("Go Back")}
             </button>
 
             <Link
@@ -163,7 +164,7 @@ export default function Custom404() {
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-[#0BBF5C] to-[#00D26A] px-6 py-3 text-sm font-bold text-[#061811] shadow-[0_0_25px_rgba(11,191,92,0.45)] transition-all hover:shadow-[0_0_35px_rgba(11,191,92,0.65)] hover:scale-[1.02] active:scale-95"
             >
               <LayoutDashboard className="h-4 w-4 text-[#061811]" />
-              Return to Dashboard
+              {t("Return to Dashboard")}
             </Link>
           </div>
 
@@ -171,7 +172,7 @@ export default function Custom404() {
           <div className="pt-8 border-t border-white/[0.08]">
             <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center justify-center gap-2">
               <Sparkles className="h-3 w-3 text-[#0BBF5C]" />
-              Direct Quick Navigation
+              {t("Direct Quick Navigation")}
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
@@ -179,7 +180,7 @@ export default function Custom404() {
                 const Icon = item.icon;
                 return (
                   <Link
-                    key={item.title}
+                    key={item.path}
                     href={item.path}
                     className={`group rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 backdrop-blur-sm transition-all duration-300 hover:bg-white/[0.06] hover:border-emerald-500/40 hover:-translate-y-1 ${item.glow}`}
                   >
@@ -189,10 +190,10 @@ export default function Custom404() {
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="text-xs font-bold text-white group-hover:text-[#00D26A] transition-colors">
-                      {item.title}
+                      {t(item.title)}
                     </div>
                     <div className="text-[11px] text-gray-400 line-clamp-1 mt-1 font-normal">
-                      {item.desc}
+                      {t(item.desc)}
                     </div>
                   </Link>
                 );
@@ -207,9 +208,9 @@ export default function Custom404() {
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-[#00D26A]" />
-            <span>NAVIO Operations Platform • System Status: All Systems Operational</span>
+            <span>{t("NAVIO Operations Platform • System Status: All Systems Operational")}</span>
           </div>
-          <span>HTTP 404 • Not Found</span>
+          <span>{t("HTTP 404 • Not Found")}</span>
         </div>
       </footer>
     </div>

@@ -18,14 +18,11 @@ export const localeUrl = (lang) => `/locales/${normalizeLang(lang)}.json`;
 export const directionOf = (lang) =>
   LANGUAGES.find((l) => l.code === normalizeLang(lang))?.dir || "ltr";
 
-export function translate(dictionary, text) {
-  if (!dictionary || !text) return text;
-  if (typeof text !== "string") return text;
+export function translate(dictionary, text, values) {
+  if (typeof text !== "string" || !text) return text;
   const trimmed = text.trim();
-  return (
-    dictionary[text] ||
-    dictionary[trimmed] ||
-    dictionary[trimmed.toLowerCase()] ||
-    text
-  );
+  const message = dictionary?.[text] || dictionary?.[trimmed] || dictionary?.[trimmed.toLowerCase()] || text;
+  return values
+    ? message.replace(/\{(\w+)\}/g, (token, key) => Object.hasOwn(values, key) ? String(values[key]) : token)
+    : message;
 }

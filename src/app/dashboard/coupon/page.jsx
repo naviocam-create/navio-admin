@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import React, { useEffect, useState } from "react";
 import {
   Plus,
@@ -45,6 +46,7 @@ const STATUS_FILTER_OPTIONS = [
 ];
 
 export default function CouponPage() {
+  const { t } = useLanguage();
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(PAGE_SIZE_OPTIONS[0]);
   const [search, setSearch] = useState("");
@@ -283,7 +285,7 @@ export default function CouponPage() {
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 onClear={() => { setSearch(""); setPage(1); }}
-                placeholder={`Search ${isRide ? "ride" : "food"} coupons...`}
+                placeholder={t(isRide ? "Search ride coupons..." : "Search food coupons...")}
               />
             </div>
             <div className="w-full sm:w-44">
@@ -373,7 +375,7 @@ export default function CouponPage() {
                 </td>
                 <td className="px-5 py-4">
                   <div className="font-bold text-emerald-700">
-                    {isPercentage ? `${item.discount}% OFF` : `${currencySign(item.discount || 0)} OFF`}
+                    {isPercentage ? t("{discount}% OFF", { discount: item.discount }) : t("{discount} OFF", { discount: currencySign(item.discount || 0) })}
                   </div>
                   {isPercentage && item.maxDiscount ? (
                     <div className="text-[11px] text-gray-500 font-medium">Max cap: {currencySign(item.maxDiscount)}</div>
@@ -398,12 +400,12 @@ export default function CouponPage() {
                         {item.usageCount || 0} used
                       </span>
                       <span className="text-gray-400 text-xs">
-                        {item.totalUsageLimit ? `/ ${item.totalUsageLimit} total limit` : "• Unlimited total"}
+                        {item.totalUsageLimit ? t("/ {count} total limit", { count: item.totalUsageLimit }) : "• Unlimited total"}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-1 text-[11px] text-gray-500">
                       <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-gray-100 font-medium text-gray-600">
-                        {item.perUserLimit ? `${item.perUserLimit} use per user` : "1 use per user"}
+                        {item.perUserLimit ? t("{count} use per user", { count: item.perUserLimit }) : "1 use per user"}
                       </span>
                       {item.firstOrderOnly && (
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 font-medium border border-gray-200">
@@ -423,7 +425,7 @@ export default function CouponPage() {
                       <StatusBadge status="ACTIVE" label="Active" />
                     )}
                     <div className="text-[11px] text-gray-400">
-                      {item.expiryDate ? `Exp: ${new Date(item.expiryDate).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}` : "No expiry date"}
+                      {item.expiryDate ? t("Exp: {date}", { date: new Date(item.expiryDate).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) }) : "No expiry date"}
                     </div>
                   </div>
                 </td>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Check, XCircle, Star } from "lucide-react";
@@ -54,6 +55,7 @@ export default function DriverDetailDrawer({
   selectedDriverDetails,
   onStatusChanged,
 }) {
+  const { t } = useLanguage();
   const dispatch = useDispatch();
   const profile = useSelector((state) => state.user?.profile);
 
@@ -209,7 +211,7 @@ export default function DriverDetailDrawer({
                 <span>{driverRating > 0 ? driverRating.toFixed(1) : "5.0"}</span>
               </div>
               <span className="text-[11px] text-gray-400">
-                {driverReviews > 0 ? `(${driverReviews} reviews)` : "(New)"}
+                {driverReviews > 0 ? t("({count} reviews)", { count: driverReviews }) : "(New)"}
               </span>
             </div>
           </div>

@@ -406,6 +406,13 @@ export default function Dashboard({ children }) {
       requiredPermission: "finance:commission",
     },
     {
+      label: "Driver Payouts",
+      path: "/dashboard/driver-payouts",
+      icon: <Banknote className="w-5 h-5 text-[#0BBF5C]" />,
+      moduleName: ["food", "ride"],
+      requiredPermission: "finance:write",
+    },
+    {
       label: "Staff & Roles",
       path: "/dashboard/staff",
       icon: <ShieldCheck className="w-5 h-5 text-[#0BBF5C]" />,

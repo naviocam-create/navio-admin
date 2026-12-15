@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import axiosInstance from "@/lib/axiosInstance";
 import {
@@ -56,6 +57,7 @@ function fmtDate(ts) {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function NewsletterSubscribersPage() {
+  const { t } = useLanguage();
   const [subscribers, setSubscribers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoadingId, setActionLoadingId] = useState(null);
@@ -165,16 +167,16 @@ export default function NewsletterSubscribersPage() {
     const nextStatus = row.status === "SUBSCRIBED" ? "UNSUBSCRIBED" : "SUBSCRIBED";
     const confirmText =
       nextStatus === "UNSUBSCRIBED"
-        ? `Are you sure you want to UNSUBSCRIBE ${row.email}? They will no longer receive campaign broadcasts.`
-        : `Are you sure you want to RE-SUBSCRIBE ${row.email}?`;
+        ? t("Unsubscribe {email}? They will no longer receive campaigns.", { email: row.email })
+        : t("Re-subscribe {email}?", { email: row.email });
 
     const result = await Swal.fire({
-      title: `${nextStatus === "UNSUBSCRIBED" ? "Unsubscribe" : "Re-subscribe"} Subscriber?`,
+      title: t(nextStatus === "UNSUBSCRIBED" ? "Unsubscribe Subscriber?" : "Re-subscribe Subscriber?"),
       text: confirmText,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: `Yes, ${nextStatus === "UNSUBSCRIBED" ? "Unsubscribe" : "Subscribe"}`,
-      cancelButtonText: "Cancel",
+      confirmButtonText: t(nextStatus === "UNSUBSCRIBED" ? "Yes, unsubscribe" : "Yes, subscribe"),
+      cancelButtonText: t("Cancel"),
       confirmButtonColor: nextStatus === "UNSUBSCRIBED" ? "#EF4444" : "#0BBF5C",
     });
 
@@ -184,7 +186,9 @@ export default function NewsletterSubscribersPage() {
         await axiosInstance.patch(`/admin/newsletter/subscribers/${row._id}/status`, {
           status: nextStatus,
         });
-        toast.success(`Subscriber marked as ${nextStatus.toLowerCase()}`);
+        toast.success(t("Subscriber marked as {status}", {
+          status: t(nextStatus === "UNSUBSCRIBED" ? "Unsubscribed" : "Subscribed"),
+        }));
         fetchSubscribers();
       } catch (err) {
         toast.error(err?.response?.data?.message || "Failed to update subscriber status");
@@ -197,12 +201,12 @@ export default function NewsletterSubscribersPage() {
   // Delete Subscriber
   const handleDeleteSubscriber = async (row) => {
     const result = await Swal.fire({
-      title: "Delete Subscriber?",
-      text: `Are you sure you want to permanently delete ${row.email}? This action cannot be undone.`,
+      title: t("Delete Subscriber?"),
+      text: t("Permanently delete {email}? This action cannot be undone.", { email: row.email }),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes, delete",
-      cancelButtonText: "Cancel",
+      confirmButtonText: t("Yes, delete"),
+      cancelButtonText: t("Cancel"),
       confirmButtonColor: "#EF4444",
     });
 
@@ -288,16 +292,16 @@ export default function NewsletterSubscribersPage() {
       composeTarget === "single"
         ? singleRecipientEmail.trim()
         : composeTarget === "selected"
-          ? `${selectedIds.length} selected subscriber(s)`
-          : `ALL active subscribers (${stats.subscribed || "active"})`;
+          ? t("{count} selected subscriber(s)", { count: selectedIds.length })
+          : t("all active subscribers");
 
     const result = await Swal.fire({
-      title: "Send Newsletter Email?",
-      text: `Are you sure you want to broadcast this message to ${audienceDesc}?`,
+      title: t("Send Newsletter Email?"),
+      text: t("Send this message to {audience}?", { audience: audienceDesc }),
       icon: "question",
       showCancelButton: true,
-      confirmButtonText: "Yes, Send Now",
-      cancelButtonText: "Cancel",
+      confirmButtonText: t("Yes, Send Now"),
+      cancelButtonText: t("Cancel"),
       confirmButtonColor: "#0BBF5C",
     });
 
@@ -718,7 +722,7 @@ export default function NewsletterSubscribersPage() {
                 </button>
               </div>
               {formErrors.audience && (
-                <p className="text-xs text-rose-500 mt-1 font-medium">{formErrors.audience}</p>
+                <p className="text-xs text-rose-500 mt-1 font-medium">{t(formErrors.audience)}</p>
               )}
             </div>
 
@@ -742,7 +746,7 @@ export default function NewsletterSubscribersPage() {
                     }`}
                 />
                 {formErrors.email && (
-                  <p className="text-xs text-rose-500 font-medium">{formErrors.email}</p>
+                  <p className="text-xs text-rose-500 font-medium">{t(formErrors.email)}</p>
                 )}
               </div>
             )}
@@ -766,7 +770,7 @@ export default function NewsletterSubscribersPage() {
                   }`}
               />
               {formErrors.subject && (
-                <p className="text-xs text-rose-500 font-medium">{formErrors.subject}</p>
+                <p className="text-xs text-rose-500 font-medium">{t(formErrors.subject)}</p>
               )}
             </div>
 
@@ -792,7 +796,7 @@ export default function NewsletterSubscribersPage() {
                   }`}
               />
               {formErrors.message && (
-                <p className="text-xs text-rose-500 font-medium">{formErrors.message}</p>
+                <p className="text-xs text-rose-500 font-medium">{t(formErrors.message)}</p>
               )}
             </div>
 

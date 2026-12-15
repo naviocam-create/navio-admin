@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import React, { useState, useEffect } from "react";
 import {
   BaseModal,
@@ -32,6 +33,7 @@ export function PolicyFormModal({
   onSubmit,
   isSubmitting = false,
 }) {
+  const { t } = useLanguage();
   const isEdit = Boolean(initialData?._id);
 
   const [activeLang, setActiveLang] = useState("en"); // "en" | "fr"
@@ -128,7 +130,7 @@ export function PolicyFormModal({
     <BaseModal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEdit ? `Edit Policy: ${initialData.title}` : "Create New Policy Document"}
+      title={isEdit ? t("Edit Policy: {name}", { name: initialData.title }) : "Create New Policy Document"}
       subtitle={
         isEdit
           ? "Update legal terms in English and French using rich text editor"

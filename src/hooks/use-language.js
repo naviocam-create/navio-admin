@@ -88,7 +88,7 @@ export function useLanguage() {
     }
   }, []);
 
-  const t = useCallback((text) => translate(dictionary, text), [dictionary]);
+  const t = useCallback((text, values) => translate(dictionary, text, values), [dictionary]);
 
   return { lang, setLang, t, dictionary };
 }

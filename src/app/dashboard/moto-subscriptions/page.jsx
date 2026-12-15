@@ -146,7 +146,7 @@ export default function MotoSubscriptionsAdminPage() {
       if (res?.status || res?.success) {
         const stats = res?.data?.stats || res?.stats || {};
         toast.success(
-          `${t("Weekly deductions processed!")} (${stats.processed || 0} processed, ${stats.collected || 0} collected, ${stats.locked || 0} locked)`
+          t("{result} ({processed} processed, {collected} collected, {locked} locked)", { result: t("Weekly deductions processed!"), processed: stats.processed || 0, collected: stats.collected || 0, locked: stats.locked || 0 })
         );
         fetchSubscriptions();
       }

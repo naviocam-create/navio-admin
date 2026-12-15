@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/hooks/use-language";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import axiosInstance from "@/lib/axiosInstance";
 import {
@@ -106,6 +107,7 @@ function StatusBadgeItem({ status }) {
 }
 
 export default function CustomerReviewsPage() {
+  const { t } = useLanguage();
   const [reviews, setReviews] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -226,7 +228,7 @@ export default function CustomerReviewsPage() {
       const updatedLimit =
         res?.data?.data?.displayLimit ?? res?.data?.displayLimit ?? limit;
       setDisplayLimit(updatedLimit);
-      toast.success(`Website will display up to ${limit} reviews`);
+      toast.success(t("Website will display up to {count} reviews", { count: limit }));
     } catch (err) {
       toast.error(err?.response?.data?.message || "Failed to update review display limit");
     } finally {
@@ -256,7 +258,9 @@ export default function CustomerReviewsPage() {
           : "Review marked as rejected"
       );
     } catch (err) {
-      toast.error(err?.response?.data?.message || `Failed to set status to ${newStatus}`);
+      toast.error(err?.response?.data?.message || t("Failed to set status to {status}", {
+        status: t(newStatus === "approved" ? "Approved" : "Rejected"),
+      }));
     } finally {
       setActionLoadingId(null);
     }
