@@ -4,7 +4,7 @@ import React from "react";
 
 /**
  * Reusable Tab Switcher Component
- * tabs: Array of { key, label, count }
+ * tabs: Array of { key, label, count, controls }
  */
 export function Tabs({
   tabs = [],
@@ -22,6 +22,8 @@ export function Tabs({
           <button
             key={tab.key}
             type="button"
+            aria-pressed={isActive}
+            aria-controls={tab.controls}
             onClick={() => onChange && onChange(tab.key)}
             className={`cursor-pointer rounded-md px-3.5 py-1.5 text-sm transition-all ${
               isActive
