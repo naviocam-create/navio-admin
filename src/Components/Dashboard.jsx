@@ -406,7 +406,7 @@ export default function Dashboard({ children }) {
       requiredPermission: "finance:commission",
     },
     {
-      label: "Driver Payouts",
+      label: "Withdrawals & payouts",
       path: "/dashboard/driver-payouts",
       icon: <Banknote className="w-5 h-5 text-[#0BBF5C]" />,
       moduleName: ["food", "ride"],
