@@ -342,13 +342,13 @@ export default function Dashboard({ children }) {
       moduleName: ["food"],
       requiredPermission: "restaurants:verify",
     },
-    {
-      label: "Delivery Driver Requests",
-      path: "/dashboard/deliveryRiderReq",
-      icon: <Banknote className="w-5 h-5 text-[#0BBF5C]" />,
-      moduleName: ["food"],
-      requiredPermission: "drivers:verify",
-    },
+    // {
+    //   label: "Delivery Driver Requests",
+    //   path: "/dashboard/deliveryRiderReq",
+    //   icon: <Banknote className="w-5 h-5 text-[#0BBF5C]" />,
+    //   moduleName: ["food"],
+    //   requiredPermission: "drivers:verify",
+    // },
     {
       label: "Vehicle Type",
       path: "/dashboard/vehicle",
@@ -370,13 +370,13 @@ export default function Dashboard({ children }) {
       moduleName: ["ride"],
       requiredPermission: "content:carousel",
     },
-    {
-      label: "Ride Driver Requests",
-      path: "/dashboard/rideDriverReq",
-      icon: <Wallet className="w-5 h-5 text-[#0BBF5C]" />,
-      moduleName: ["ride"],
-      requiredPermission: "drivers:verify",
-    },
+    // {
+    //   label: "Ride Driver Requests",
+    //   path: "/dashboard/rideDriverReq",
+    //   icon: <Wallet className="w-5 h-5 text-[#0BBF5C]" />,
+    //   moduleName: ["ride"],
+    //   requiredPermission: "drivers:verify",
+    // },
     {
       label: "Cancellation & Restrictions",
       path: "/dashboard/cancellations",
@@ -407,7 +407,7 @@ export default function Dashboard({ children }) {
     },
     {
       label: "Withdrawals & payouts",
-      path: "/dashboard/driver-payouts",
+      path: "/dashboard/withdrawal-payouts",
       icon: <Banknote className="w-5 h-5 text-[#0BBF5C]" />,
       moduleName: ["food", "ride"],
       requiredPermission: "finance:write",
@@ -711,8 +711,8 @@ export default function Dashboard({ children }) {
                   key={index}
                   onClick={() => handleNavigation(item.path)}
                   className={`cursor-pointer w-full text-left flex items-center gap-3 px-4 py-3 rounded-xl text-[15px] transition-colors duration-200 ${isActive
-                      ? "bg-[#0BBF5C] text-white font-semibold shadow-sm [&_svg]:!text-white"
-                      : "text-gray-300 hover:bg-white/5 hover:text-white [&_svg]:text-[#0BBF5C]"
+                    ? "bg-[#0BBF5C] text-white font-semibold shadow-sm [&_svg]:!text-white"
+                    : "text-gray-300 hover:bg-white/5 hover:text-white [&_svg]:text-[#0BBF5C]"
                     }`}
                 >
                   <span className={`shrink-0 ${isActive ? "!text-white" : "text-[#0BBF5C]"}`}>
@@ -747,15 +747,15 @@ export default function Dashboard({ children }) {
               {t("with NAVIO.")}
             </p>
             <svg viewBox="0 0 144 80" fill="none" xmlns="http://www.w3.org/2000/svg" className="-mb-2 -mr-1 ml-auto mt-2 block h-auto w-28" aria-hidden="true">
-<path d="M18 52.6001C19.8 44.5001 28.8 38.2001 43.2 35.5001L67.5 31.0001C85.5 25.6001 108 29.2001 121.5 38.2001L135 47.2001C140.4 50.8001 142.2 55.3001 140.4 60.7001L136.8 63.4001H16.2C13.5 63.4001 16.2 56.2001 18 52.6001V52.6001" fill="#00D26A"/>
-<path opacity="0.6" d="M43.2 35.5001L67.5 31.0001C85.5 25.6001 108 29.2001 121.5 38.2001H108L72 34.6001L43.2 35.5001V35.5001" fill="#46FFA0"/>
-<path d="M54 36.3999L70.2 32.7999C82.8 29.1999 97.2 30.9999 106.2 36.3999L104.4 45.3999H52.2L54 36.3999V36.3999" fill="#041F1A"/>
-<path d="M123.3 46.3H134.1C135.093 46.3 135.9 47.1066 135.9 48.1V49C135.9 49.9935 135.093 50.8 134.1 50.8H123.3C122.307 50.8 121.5 49.9935 121.5 49V48.1C121.5 47.1066 122.307 46.3 123.3 46.3V46.3" fill="#8CF718"/>
-<path d="M25.2 61.6C25.2 68.5541 30.8459 74.2 37.8 74.2C44.7541 74.2 50.4 68.5541 50.4 61.6C50.4 54.6459 44.7541 49 37.8 49C30.8459 49 25.2 54.6459 25.2 61.6V61.6" fill="#061214" strokeWidth="2.7" stroke="#1D3E3A"/>
-<path d="M31.5 61.6C31.5 65.0771 34.3229 67.9 37.8 67.9C41.2771 67.9 44.1 65.0771 44.1 61.6C44.1 58.123 41.2771 55.3 37.8 55.3C34.3229 55.3 31.5 58.123 31.5 61.6V61.6" fill="#00D26A"/>
-<path d="M102.6 61.6C102.6 68.5541 108.246 74.2 115.2 74.2C122.154 74.2 127.8 68.5541 127.8 61.6C127.8 54.6459 122.154 49 115.2 49C108.246 49 102.6 54.6459 102.6 61.6V61.6" fill="#061214" strokeWidth="2.7" stroke="#1D3E3A"/>
-<path d="M108.9 61.6C108.9 65.0771 111.723 67.9 115.2 67.9C118.677 67.9 121.5 65.0771 121.5 61.6C121.5 58.123 118.677 55.3 115.2 55.3C111.723 55.3 108.9 58.123 108.9 61.6V61.6" fill="#00D26A"/>
-</svg>
+              <path d="M18 52.6001C19.8 44.5001 28.8 38.2001 43.2 35.5001L67.5 31.0001C85.5 25.6001 108 29.2001 121.5 38.2001L135 47.2001C140.4 50.8001 142.2 55.3001 140.4 60.7001L136.8 63.4001H16.2C13.5 63.4001 16.2 56.2001 18 52.6001V52.6001" fill="#00D26A" />
+              <path opacity="0.6" d="M43.2 35.5001L67.5 31.0001C85.5 25.6001 108 29.2001 121.5 38.2001H108L72 34.6001L43.2 35.5001V35.5001" fill="#46FFA0" />
+              <path d="M54 36.3999L70.2 32.7999C82.8 29.1999 97.2 30.9999 106.2 36.3999L104.4 45.3999H52.2L54 36.3999V36.3999" fill="#041F1A" />
+              <path d="M123.3 46.3H134.1C135.093 46.3 135.9 47.1066 135.9 48.1V49C135.9 49.9935 135.093 50.8 134.1 50.8H123.3C122.307 50.8 121.5 49.9935 121.5 49V48.1C121.5 47.1066 122.307 46.3 123.3 46.3V46.3" fill="#8CF718" />
+              <path d="M25.2 61.6C25.2 68.5541 30.8459 74.2 37.8 74.2C44.7541 74.2 50.4 68.5541 50.4 61.6C50.4 54.6459 44.7541 49 37.8 49C30.8459 49 25.2 54.6459 25.2 61.6V61.6" fill="#061214" strokeWidth="2.7" stroke="#1D3E3A" />
+              <path d="M31.5 61.6C31.5 65.0771 34.3229 67.9 37.8 67.9C41.2771 67.9 44.1 65.0771 44.1 61.6C44.1 58.123 41.2771 55.3 37.8 55.3C34.3229 55.3 31.5 58.123 31.5 61.6V61.6" fill="#00D26A" />
+              <path d="M102.6 61.6C102.6 68.5541 108.246 74.2 115.2 74.2C122.154 74.2 127.8 68.5541 127.8 61.6C127.8 54.6459 122.154 49 115.2 49C108.246 49 102.6 54.6459 102.6 61.6V61.6" fill="#061214" strokeWidth="2.7" stroke="#1D3E3A" />
+              <path d="M108.9 61.6C108.9 65.0771 111.723 67.9 115.2 67.9C118.677 67.9 121.5 65.0771 121.5 61.6C121.5 58.123 118.677 55.3 115.2 55.3C111.723 55.3 108.9 58.123 108.9 61.6V61.6" fill="#00D26A" />
+            </svg>
 
           </div>
         </div>

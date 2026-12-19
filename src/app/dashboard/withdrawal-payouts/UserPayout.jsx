@@ -7,10 +7,12 @@ import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { apiCall } from "@/lib/apiCall";
 import { useLanguage } from "@/hooks/use-language";
+import { METHODS, button, primary, input, cell, panel, formatMoney, phoneLabel } from "./payout-ui";
+import SummaryCards from "./SummaryCards";
+import { usePayoutData } from "./usePayoutData";
 
 const ENDPOINT = "/admin/driver-payouts";
 const PAGE_SIZE = 15;
-const METHODS = { ORANGE_MONEY: "Orange Money", MTN_MOMO: "MTN Mobile Money" };
 const REQUEST_STATUSES = {
   pending: { label: "Pending", colors: "bg-[#FEF3C7] text-[#92400E]" },
   processing: { label: "Approved", colors: "bg-[#DBEAFE] text-[#1E40AF]" },
@@ -18,14 +20,6 @@ const REQUEST_STATUSES = {
   failed: { label: "Failed", colors: "bg-[#FEE2E2] text-[#991B1B]" },
   paid: { label: "Paid", colors: "bg-[#D1FAE5] text-[#065F46]" },
 };
-const button = "rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50";
-const primary = "rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50";
-const input = "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 disabled:opacity-50";
-const cell = "px-3 py-3.5";
-
-function formatMoney(amount, lang) {
-  return `${Number(amount).toLocaleString(lang, { maximumFractionDigits: 2 })} FCFA`;
-}
 
 function localizeError(message, fallback, lang, t) {
   const minimum = message?.match(/^Select a driver, verify the recipient and enter a whole amount of at least (\d+) FCFA\.$/)?.[1];
@@ -36,27 +30,6 @@ function localizeError(message, fallback, lang, t) {
   }
   const translated = t(message);
   return !translated || (lang === "fr" && translated === message) ? t(fallback) : translated;
-}
-
-function useAdminList(path, params, revision) {
-  const [state, setState] = useState({ data: null, loading: true, error: "" });
-  const query = JSON.stringify(params);
-  useEffect(() => {
-    let current = true;
-    async function load() {
-      setState((previous) => ({ ...previous, loading: true, error: "" }));
-      try {
-        const result = await apiCall({ method: "GET", url: path, params: JSON.parse(query) });
-        if (result?.status === false) throw new Error(result.message);
-        if (current) setState({ data: result.data, loading: false, error: "" });
-      } catch (error) {
-        if (current) setState({ data: null, loading: false, error: error.message });
-      }
-    }
-    load();
-    return () => { current = false; };
-  }, [path, query, revision]);
-  return state;
 }
 
 function Pagination({ page, total, onChange, loading }) {
@@ -88,8 +61,6 @@ const FILTERS = [
   { value: "all", label: "All" }, { value: "pending", label: "Pending" },
   { value: "successful", label: "Successful" }, { value: "failed", label: "Failed" },
 ];
-const panel = "rounded-xl border border-slate-200/80 bg-white shadow-sm";
-const phoneLabel = (phone) => phone ? "+237 " + phone.replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3") : "";
 
 function download(content, mime, filename) {
   const url = URL.createObjectURL(new Blob([content], { type: mime }));
@@ -100,32 +71,13 @@ function download(content, mime, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function SummaryCards({ stats, lang, t }) {
-  const items = [
+function UserPayoutSummary({ stats, lang, t }) {
+  return <SummaryCards lang={lang} t={t} items={[
     { label: "Total withdrawn (MTD)", note: "Paid this month", value: stats && formatMoney(stats.monthlyAmount, lang), Icon: Wallet, tone: "bg-emerald-50 text-emerald-700" },
     { label: "Pending payouts", note: "Awaiting approval or payment", value: stats?.pending, Icon: Clock3, tone: "bg-amber-50 text-amber-700" },
     { label: "Successful payouts", note: "Payment recorded", value: stats?.successful, Icon: CircleCheck, tone: "bg-emerald-50 text-emerald-700" },
     { label: "Failed payouts", note: "Unsuccessful withdrawals", value: stats?.failed, Icon: TriangleAlert, tone: "bg-rose-50 text-rose-700" },
-  ];
-
-  return (
-    <dl className="grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 min-[1080px]:grid-cols-4">
-      {items.map(({ label, note, value, Icon, tone }) => (
-        <div key={label} className={panel + " min-w-0 p-4"}>
-          <div className="flex items-center justify-between gap-2">
-            <dt className="text-xs font-medium text-slate-600">{t(label)}</dt>
-            <span className={tone + " shrink-0 rounded-lg p-2"}><Icon size={15} aria-hidden="true" /></span>
-          </div>
-          <dd className="mt-2">
-            <span className="block break-words text-xl font-bold tabular-nums text-slate-950">
-              {typeof value === "number" ? value.toLocaleString(lang) : value ?? "—"}
-            </span>
-            <span className="mt-0.5 block text-xs text-slate-600">{t(note)}</span>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
+  ]} />;
 }
 
 function PayoutReceipt({ payout, onClose }) {
@@ -310,7 +262,7 @@ function PaymentPanel({ payout, float, onResult, onClose, onError }) {
   );
 }
 
-export default function DriverPayoutsPage() {
+export default function UserPayout() {
   const { t } = useLanguage();
   const moduleType = useSelector((state) => state.module.selectedModule?.type);
   const role = moduleType === "food" ? "DELIVERYRIDER" : moduleType === "ride" ? "RIDEDRIVER" : null;
@@ -326,8 +278,8 @@ function ModuleDriverPayouts({ role }) {
   const [selected, setSelected] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [exporting, setExporting] = useState(false);
-  const workspace = useAdminList(ENDPOINT + "/workspace", { role, status: filter, page, limit: PAGE_SIZE }, revision);
-  const float = useAdminList("/momo/balance", {}, revision);
+  const workspace = usePayoutData(ENDPOINT + "/workspace", { role, status: filter, page, limit: PAGE_SIZE }, revision);
+  const float = usePayoutData("/momo/balance", {}, revision);
   const rows = workspace.data?.rows ?? [];
 
   function reload() {
@@ -371,24 +323,18 @@ function ModuleDriverPayouts({ role }) {
   }
 
   return (
-    <div translate="no" className="mx-auto max-w-[1440px] space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950">{t("Withdrawals & payouts")}</h1>
-          <p className="mt-1 text-sm text-slate-600">{t("Manage MTN Mobile Money and Orange Money withdrawals.")}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button className={button + " inline-flex items-center gap-2"} onClick={reload} disabled={workspace.loading}>
-            <RefreshCw size={14} aria-hidden="true" />
-            {workspace.data?.syncedAt ? t("Last synced: {time}", { time: new Date(workspace.data.syncedAt).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" }) }) : t("Refresh")}
-          </button>
-          <button className={button + " inline-flex items-center gap-2"} onClick={exportCsv} disabled={exporting || workspace.loading || Boolean(workspace.error)}>
-            <Download size={15} aria-hidden="true" />{t(exporting ? "Exporting…" : "Export CSV")}
-          </button>
-        </div>
-      </header>
+    <div className="space-y-5">
+      <div className="flex flex-wrap justify-end gap-2">
+        <button className={button + " inline-flex items-center gap-2"} onClick={reload} disabled={workspace.loading}>
+          <RefreshCw size={14} aria-hidden="true" />
+          {workspace.data?.syncedAt ? t("Last synced: {time}", { time: new Date(workspace.data.syncedAt).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" }) }) : t("Refresh")}
+        </button>
+        <button className={button + " inline-flex items-center gap-2"} onClick={exportCsv} disabled={exporting || workspace.loading || Boolean(workspace.error)}>
+          <Download size={15} aria-hidden="true" />{t(exporting ? "Exporting…" : "Export CSV")}
+        </button>
+      </div>
 
-      <SummaryCards stats={workspace.data?.stats} lang={lang} t={t} />
+      <UserPayoutSummary stats={workspace.data?.stats} lang={lang} t={t} />
 
       <div className="grid items-start gap-5 min-[1080px]:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
         <section className={panel + " min-w-0 overflow-hidden"} aria-labelledby="payout-history-title">
