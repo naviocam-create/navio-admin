@@ -2743,5 +2743,6 @@
   "Moala payout and status credentials are required.": "Moala payout and status credentials are required.",
   "Invalid payout reference.": "Invalid payout reference.",
   "Payout not found.": "Payout not found.",
-  "Unable to process driver payouts.": "Unable to process driver payouts."
+  "Unable to process driver payouts.": "Unable to process driver payouts.",
+  "Restaurant Payout": "Restaurant Payout"
 }

@@ -247,7 +247,9 @@ export default function OrdersPage() {
   const rowAmount = (row) =>
     isRide
       ? row.final_price ?? row.price
-      : row.final_amount ?? row.total ?? row.final_price;
+      : (row.pricing_currency ? row.buyer_final_amount : undefined) ?? row.final_amount ?? row.total ?? row.final_price;
+
+  const orderCurrency = (row) => row.pricing_currency ? row.buyer_currency || "XAF" : "XAF";
 
   const formatDateTime = (value) => {
     if (!value) return "-";
@@ -259,7 +261,7 @@ export default function OrdersPage() {
   const exportCsv = () => {
     const header = isRide
       ? ["Ride ID", "Date", "Status", "Driver", "Driver Phone", "Passenger", "Passenger Phone", "Pickup Location", "Dropoff Location", "Price"]
-      : ["Order ID", "Date", "Status", "Restaurant", "Restaurant Phone", "Delivery Person", "Delivery Phone", "Full Delivery Address", "Total"];
+      : ["Order ID", "Date", "Status", "Restaurant", "Restaurant Phone", "Delivery Person", "Delivery Phone", "Full Delivery Address", "Total", "Currency"];
     const lines = filteredOrders.map((row) => {
       const d = formatDateTime(row.createdAt);
       if (isRide) {
@@ -288,6 +290,7 @@ export default function OrdersPage() {
         row.driver_profile?.phone || row.driver_id?.phone || "",
         formatFullAddress(row.shipping_address || row.address || row.delivery_address),
         rowAmount(row) ?? "",
+        orderCurrency(row),
       ]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)
         .join(",");
@@ -668,7 +671,7 @@ export default function OrdersPage() {
                       </td>
 
                       <td className={`whitespace-nowrap px-6 py-4 text-sm font-semibold ${tone === "green" ? "text-emerald-600" : "text-gray-900"}`}>
-                        {amount != null ? `${CURRENCY_SIGN} ${amount}` : "-"}
+                        {amount != null ? `${isRide ? CURRENCY_SIGN.trim() : orderCurrency(row)} ${amount}` : "-"}
                         <div className="text-xs font-normal text-gray-500">{formatPaymentMode(row)}</div>
                       </td>
                       <td className="whitespace-nowrap px-6 py-4 text-right">
@@ -926,31 +929,24 @@ function CommerceOrderDetail({ record, formatDateTime }) {
   };
   const { t } = useLanguage();
 
-  // delivery_fee/delivery_tip are stored raw in the BUYER's own currency
-  // (not CAD — see foodorder.js/Cart.js), while total/tax/final_amount are
-  // always CAD. Showing the raw buyer-currency numbers next to CAD figures
-  // under one CA$ sign is why this breakdown never used to add up to Total.
-  // total_deliverd_amount is the exact CAD conversion of (delivery_fee +
-  // delivery_tip), computed with the same rate at checkout — back out each
-  // piece's CAD share from it rather than the untouched buyer-currency raw
-  // value, so the rows below sum to final_amount exactly.
-  const rawFee = Number(record?.delivery_fee) || 0;
-  const rawTip = Number(record?.delivery_tip) || 0;
-  const deliveredCad = Number(record?.total_deliverd_amount) || 0;
-  const deliveryFeeVal = record?.delivery_fee != null ? rawFee : (deliveredCad || 0);
-  const deliveryTipVal = record?.delivery_tip != null ? rawTip : 0;
-  const serviceFeeVal = record?.service_fee ?? record?.servicefee ?? record?.serviceFee;
-  const discountVal = Number(record?.discount) || 0;
-  const taxVal = Number(record?.tax) || 0;
-
+  const quoted = record?.pricing_currency === "XAF";
+  const currency = quoted ? record.buyer_currency || "XAF" : "XAF";
+  const subtotal = quoted ? record.buyer_total : record?.total;
+  const finalAmount = quoted ? record.buyer_final_amount : record?.final_amount ?? subtotal;
+  const deliveryFeeVal = quoted ? record.buyer_delivery_fee : record?.delivery_fee;
+  const deliveryTipVal = quoted ? record.buyer_delivery_tip : record?.delivery_tip;
+  const serviceFeeVal = quoted ? record.buyer_service_fee : record?.service_fee ?? record?.servicefee ?? record?.serviceFee;
+  const discountVal = quoted ? record.buyer_discount : record?.discount;
+  const taxVal = record?.tax;
+  const display = (value, code = currency) => new Intl.NumberFormat("en", { style: "currency", currency: code }).format(value);
   const billRows = [
-    { label: "Subtotal", value: record?.total },
+    { label: "Subtotal", value: subtotal },
     { label: "Delivery Fee", value: deliveryFeeVal },
-    ...(deliveryTipVal > 0 ? [{ label: "Tip", value: deliveryTipVal }] : []),
-    ...(discountVal > 0 ? [{ label: "Discount", value: discountVal, negative: true }] : []),
-    ...(taxVal > 0 ? [{ label: "Tax", value: taxVal }] : []),
-  ];
-
+    { label: "Navio Service Fee", value: serviceFeeVal },
+    { label: "Tip", value: deliveryTipVal },
+    { label: "Discount", value: discountVal ? -discountVal : null },
+    { label: "Tax", value: taxVal || null },
+  ].filter(row => row.value != null);
   const address = record?.shipping_address;
   const deliverTo =
     address?.username ||
@@ -1017,24 +1013,19 @@ function CommerceOrderDetail({ record, formatDateTime }) {
           <div className="rounded-lg border border-gray-100 divide-y divide-gray-100">
             {items.map((item, idx) => {
               const qty = item?.qty ?? 1;
-              // item.price is the seller's raw-currency price (see Cart.js —
-              // it's stored straight from the product, before any currency
-              // conversion). item.price_cad is the true CAD figure computed
-              // at checkout; fall back to price only for records that predate
-              // that field, since showing nothing would be worse than a
-              // possibly-wrong number.
-              const unit = item?.price ?? item?.price_cad ?? 0;
-              const lineTotal = item?.total ?? qty * unit;
+              const unit = quoted ? item.buyer_price ?? 0 : item?.price ?? 0;
+              const itemCurrency = quoted ? currency : item?.currency || currency;
+              const lineTotal = qty * unit;
               return (
                 <div key={idx} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
                   <div className="min-w-0">
                     <div className="text-gray-900 truncate">{itemName(item)}</div>
                     <div className="text-xs text-gray-400">
-                      {CURRENCY_SIGN} {unit} × {qty}
+                      {display(unit, itemCurrency)} × {qty}
                     </div>
                   </div>
                   <div className="shrink-0 font-medium text-gray-900">
-                    {CURRENCY_SIGN} {lineTotal}
+                    {display(lineTotal, itemCurrency)}
                   </div>
                 </div>
               );
@@ -1046,13 +1037,13 @@ function CommerceOrderDetail({ record, formatDateTime }) {
       <div className="rounded-lg border border-gray-100 px-3 divide-y divide-gray-100">
         {billRows.map((row) => (
           <div key={row.label} className="py-2">
-            <Row label={row.label} value={row.negative && row.value ? `-${row.value}` : row.value} prefix={CURRENCY_SIGN} />
+            <Row label={row.label} value={display(row.value)} />
           </div>
         ))}
         <div className="py-2.5 flex items-center justify-between">
           <div className="text-sm font-semibold text-gray-900">Total</div>
           <div className="text-base font-bold text-gray-900">
-            {CURRENCY_SIGN} {record?.final_amount ?? record?.total ?? "-"}
+            {finalAmount == null ? "-" : display(finalAmount)}
           </div>
         </div>
       </div>

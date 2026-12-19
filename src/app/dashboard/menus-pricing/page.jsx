@@ -21,7 +21,6 @@ import {
 import { toast } from "react-toastify";
 import { customSwal as Swal } from "@/Components/ConfirmModal";
 import { apiCall } from "@/lib/apiCall";
-import { CURRENCY_SIGN } from "@/utils/constants";
 
 const PAGE_SIZE_OPTIONS = [8, 10, 20, 50];
 
@@ -77,6 +76,8 @@ export default function MenusPricingPage() {
   const [description, setDescription] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [basePrice, setBasePrice] = useState("");
+  const [priceCurrency, setPriceCurrency] = useState(null);
+  const listingCurrency = priceCurrency ?? restaurants.find(restaurant => restaurant._id === selectedRestaurant)?.currency ?? "XAF";
   const [isVeg, setIsVeg] = useState(false);
   const [status, setStatus] = useState("available");
   const [imageFile, setImageFile] = useState(null);
@@ -142,6 +143,7 @@ export default function MenusPricingPage() {
     setDescription("");
     setSelectedCategory("");
     setBasePrice("");
+    setPriceCurrency(null);
     setIsVeg(false);
     setStatus("available");
     setImageFile(null);
@@ -161,6 +163,7 @@ export default function MenusPricingPage() {
     setDescription(item.description || "");
     setSelectedCategory(item.foodcategory?._id || item.foodcategory || "");
     setBasePrice(item.price ? String(item.price) : "");
+    setPriceCurrency(item.currency || "XAF");
     setIsVeg(Boolean(item.isVeg));
     setStatus(item.status === "out_of_stock" || item.is_available === false ? "out_of_stock" : "available");
     setImageFile(null);
@@ -182,11 +185,15 @@ export default function MenusPricingPage() {
       toast.error("Please select a category");
       return;
     }
-    if (!basePrice || Number.isNaN(Number(basePrice)) || Number(basePrice) < 0) {
+    if (!basePrice || Number.isNaN(Number(basePrice)) || Number(basePrice) <= 0) {
       toast.error("Please enter a valid base price");
       return;
     }
 
+    if (!/^[A-Z]{3}$/.test(listingCurrency)) {
+      toast.error("Enter a three-letter currency code.");
+      return;
+    }
     setSaving(true);
     try {
       let finalImageUrl = existingImage;
@@ -208,6 +215,7 @@ export default function MenusPricingPage() {
         category: selectedCategory,
         description: description.trim(),
         price: Number(basePrice),
+        currency: listingCurrency,
         isVeg: Boolean(isVeg),
         status,
         is_available: status === "available",
@@ -405,7 +413,7 @@ export default function MenusPricingPage() {
               </label>
               <div className="relative rounded-lg border border-gray-200 bg-white focus-within:border-[#0BBF5C] focus-within:ring-2 focus-within:ring-[#0BBF5C]/20 transition-all">
                 <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-700">
-                  {CURRENCY_SIGN.trim()}
+                  {listingCurrency}
                 </span>
                 <input
                   type="number"
@@ -417,6 +425,11 @@ export default function MenusPricingPage() {
                   className="w-full py-2.5 pl-14 pr-4 text-sm text-gray-900 placeholder-gray-400 bg-transparent outline-none"
                 />
               </div>
+              <label className="mt-3 block text-sm font-medium text-gray-700">
+                Currency
+                <input value={listingCurrency} maxLength={3} onChange={(event) => setPriceCurrency(event.target.value.toUpperCase())}
+                  className="mt-1 block w-24 rounded-lg border border-gray-200 px-3 py-2" />
+              </label>
               <p className="mt-1.5 text-xs text-gray-500">
                 Exclude applicable local delivery taxes and service fees.
               </p>
@@ -774,7 +787,7 @@ export default function MenusPricingPage() {
                     </td>
                     <td className="px-6 py-4">
                       <span className="text-sm font-bold text-gray-900">
-                        {Number(item.price || 0).toLocaleString()} {CURRENCY_SIGN.trim()}
+                        {Number(item.price || 0).toLocaleString()} {item.currency || "XAF"}
                       </span>
                     </td>
                     <td className="px-6 py-4">

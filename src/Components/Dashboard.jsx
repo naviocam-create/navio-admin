@@ -336,11 +336,11 @@ export default function Dashboard({ children }) {
       requiredPermission: "promotions:referrals",
     },
     {
-      label: "Restaurant Requests",
-      path: "/dashboard/FoodSellerReq",
+      label: "Restaurant Payout",
+      path: "/dashboard/restaurant-payouts",
       icon: <Banknote className="w-5 h-5 text-[#0BBF5C]" />,
       moduleName: ["food"],
-      requiredPermission: "restaurants:verify",
+      requiredPermission: "finance:write",
     },
     // {
     //   label: "Delivery Driver Requests",

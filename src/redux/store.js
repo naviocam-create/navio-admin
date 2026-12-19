@@ -9,7 +9,6 @@ import foodSellerReducer from "./slices/foodSellerSlice";
 import subscriptionReducer from "./slices/subscriptionSlice";
 import ridedriverReducer from "./slices/ridedriverSlice";
 import coupon from "./slices/couponSlice";
-import foodwithreq from "./slices/foodSellerReqSlice";
 import riderwithreq from "./slices/riderReqSlice";
 import driverwithreq from "./slices/driverReqSlice";
 import ridePaymentOptionSlice from './slices/ridePaymentOptionSlice'
@@ -28,7 +27,6 @@ export const store = configureStore({
     subscription: subscriptionReducer,
     rideDrivers: ridedriverReducer,
     foodCoupons: coupon,
-    foodSellerwithreq: foodwithreq,
     deliverRiderwithreq: riderwithreq,
     driverwithreqwithreq: driverwithreq,
     ridePaymentOption:ridePaymentOptionSlice,

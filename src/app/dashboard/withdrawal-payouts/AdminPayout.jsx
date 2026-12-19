@@ -37,8 +37,8 @@ function WithdrawalPanel({ headingRef, earningsAvailable, transferLimit, minimum
   const canWithdraw = !loading && configured && limitKnown && transferLimit >= minimum;
   const balanceMessage = configured === false ? t("Moala payout and status credentials are required.")
     : !limitKnown ? t("Unable to load the Moala transfer limit.")
-    : transferLimit < minimum ? t("Minimum withdrawal is {amount}.", { amount: formatMoney(minimum, lang) })
-    : "";
+      : transferLimit < minimum ? t("Minimum withdrawal is {amount}.", { amount: formatMoney(minimum, lang) })
+        : "";
 
   function displayAmount(amount) {
     return Number.isFinite(amount) ? formatMoney(amount, lang) : t(loading ? "Loading…" : "Unavailable");

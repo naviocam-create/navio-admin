@@ -11,7 +11,6 @@ import { METHODS, button, primary, input, cell, panel, formatMoney, phoneLabel }
 import SummaryCards from "./SummaryCards";
 import { usePayoutData } from "./usePayoutData";
 
-const ENDPOINT = "/admin/driver-payouts";
 const PAGE_SIZE = 15;
 const REQUEST_STATUSES = {
   pending: { label: "Pending", colors: "bg-[#FEF3C7] text-[#92400E]" },
@@ -45,10 +44,10 @@ function Pagination({ page, total, onChange, loading }) {
   );
 }
 
-function ListMessage({ state, empty, columnCount }) {
+function ListMessage({ state, empty, columnCount, restaurant }) {
   const { lang, t } = useLanguage();
   const message = state.error
-    ? localizeError(state.error, "Unable to load driver payout data.", lang, t)
+    ? localizeError(state.error, restaurant ? "Unable to load restaurant payouts." : "Unable to load driver payout data.", lang, t)
     : t(state.loading ? "Loading…" : empty);
   return (
     <tr><td className="px-4 py-9 text-center text-gray-600" colSpan={columnCount}>
@@ -120,7 +119,7 @@ function PayoutReceipt({ payout, onClose }) {
   );
 }
 
-function PaymentPanel({ payout, float, onResult, onClose, onError }) {
+function PaymentPanel({ payout, float, endpoint, restaurant, onResult, onClose, onError }) {
   const { lang, t } = useLanguage();
   const heading = useRef(null);
   const inFlight = useRef(false);
@@ -169,7 +168,7 @@ function PaymentPanel({ payout, float, onResult, onClose, onError }) {
     setBusy(true);
     setError("");
     try {
-      const result = await apiCall({ method: "POST", url: ENDPOINT + path, data });
+      const result = await apiCall({ method: "POST", url: endpoint + path, data });
       if (!result.status || !result.data) throw new Error(result.message);
       onResult(payout._id, result.data);
     } catch (failure) {
@@ -210,8 +209,8 @@ function PaymentPanel({ payout, float, onResult, onClose, onError }) {
             <dd className="mt-1 text-xl font-bold text-slate-950">{amount}</dd>
             <dt className="sr-only">{t("Transaction ID")}</dt>
             <dd className="mt-2 break-all font-mono text-xs text-slate-600">{payout.gatewayReference || payout.settlementNumber || payout._id}</dd>
-            <dt className="sr-only">{t("Driver name")}</dt>
-            <dd className="mt-1 text-xs text-slate-600">{payout.providerId?.username || payout.requestedBy?.username || t("Unknown driver")}</dd>
+            <dt className="sr-only">{t(restaurant ? "Restaurant" : "Driver name")}</dt>
+            <dd className="mt-1 text-xs text-slate-600">{payout.providerId?.username || payout.requestedBy?.username || t(restaurant ? "Unknown restaurant" : "Unknown driver")}</dd>
           </dl>
 
           <fieldset disabled={Boolean(savedPhone) || checking || isPaid || busy} className="space-y-2">
@@ -234,7 +233,9 @@ function PaymentPanel({ payout, float, onResult, onClose, onError }) {
               placeholder="+237" maxLength={30} readOnly={Boolean(savedPhone) || checking || isPaid || busy}
               onChange={(event) => { setPhone(event.target.value); setError(""); }} />
             {!savedPhone && !checking && !isPaid && <p className="mt-1.5 text-xs text-slate-600">
-              {t("This request has no saved recipient. Confirm the number with the driver before sending.")}
+              {t(restaurant
+                ? "This request has no saved recipient. Confirm the number with the restaurant before sending."
+                : "This request has no saved recipient. Confirm the number with the driver before sending.")}
             </p>}
           </div>
           {legacyApproved && <label className="flex items-start gap-2 text-xs text-slate-800">
@@ -267,18 +268,21 @@ export default function UserPayout() {
   const moduleType = useSelector((state) => state.module.selectedModule?.type);
   const role = moduleType === "food" ? "DELIVERYRIDER" : moduleType === "ride" ? "RIDEDRIVER" : null;
   if (!role) return <div className="p-4"><Link href="/modules" className={button}>{t("Select a Module")}</Link></div>;
-  return <ModuleDriverPayouts key={role} role={role} />;
+  return <ProviderPayoutWorkspace key={role} role={role} />;
 }
 
-function ModuleDriverPayouts({ role }) {
+export function ProviderPayoutWorkspace({ role }) {
   const { lang, t } = useLanguage();
+  const restaurant = role === "FOODSELLER";
+  const endpoint = restaurant ? "/admin/restaurant-payouts" : "/admin/driver-payouts";
   const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [selected, setSelected] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [exporting, setExporting] = useState(false);
-  const workspace = usePayoutData(ENDPOINT + "/workspace", { role, status: filter, page, limit: PAGE_SIZE }, revision);
+  const [declining, setDeclining] = useState(null);
+  const workspace = usePayoutData(endpoint + "/workspace", { role, status: filter, page, limit: PAGE_SIZE }, revision);
   const float = usePayoutData("/momo/balance", {}, revision);
   const rows = workspace.data?.rows ?? [];
 
@@ -288,7 +292,9 @@ function ModuleDriverPayouts({ role }) {
 
   function notify(payout) {
     if (payout.status === "paid") toast.success(t("Mobile-money payout confirmed."));
-    else if (payout.status === "failed") toast.error(t("Payout failed. The amount was returned to the driver."));
+    else if (payout.status === "failed") toast.error(t(restaurant
+      ? "Payout failed. The amount was returned to the restaurant."
+      : "Payout failed. The amount was returned to the driver."));
     else toast.info(t("Payout is awaiting confirmation. Check its status in Payout history."));
   }
 
@@ -309,10 +315,29 @@ function ModuleDriverPayouts({ role }) {
     reload();
   }
 
+  async function declineReview(payout) {
+    if (declining || !window.confirm(t("Decline this withdrawal request and release the reserved earnings?"))) return;
+    setDeclining(payout._id);
+    try {
+      const result = await apiCall({
+        method: "PATCH",
+        url: endpoint + "/requests/" + payout._id,
+        data: { status: "cancelled", expectedVersion: payout.requestStatusVersion ?? 0 },
+      });
+      if (!result.status || result.data?.status !== "cancelled") throw new Error(result.message);
+      toast.success(t("Withdrawal request declined and earnings released."));
+    } catch (error) {
+      toast.error(localizeError(error.message, "Unable to decline the withdrawal request.", lang, t));
+    } finally {
+      setDeclining(null);
+      reload();
+    }
+  }
+
   async function exportCsv() {
     setExporting(true);
     try {
-      const csv = await apiCall({ method: "GET", url: ENDPOINT + "/workspace/export", params: { role, status: filter } });
+      const csv = await apiCall({ method: "GET", url: endpoint + "/workspace/export", params: { role, status: filter } });
       if (typeof csv !== "string") throw new Error("Unable to export payouts.");
       download("\uFEFF" + csv, "text/csv;charset=utf-8", "navio-payouts-" + role.toLowerCase() + "-" + filter + ".csv");
     } catch (error) {
@@ -361,19 +386,22 @@ function ModuleDriverPayouts({ role }) {
                 ))}</tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {workspace.loading || !rows.length ? <ListMessage state={workspace} empty="No payouts match this filter." columnCount={6} /> :
+                {workspace.loading || !rows.length ? <ListMessage state={workspace} empty="No payouts match this filter." columnCount={6} restaurant={restaurant} /> :
                   rows.map((payout) => {
                     const gateway = Boolean(payout.gateway);
+                    const awaitingRecipient = restaurant && payout.reviewOnly && !gateway;
                     const payAction = {
                       pending: gateway ? "Resume payout" : "Approve",
                       processing: gateway ? "Check status" : "Pay withdrawal",
                       failed: payout.retried ? null : "Retry",
-                      cancelled: "Retry",
+                      cancelled: awaitingRecipient ? null : "Retry",
                     }[payout.status];
                     const ref = payout.gatewayReference || payout.settlementNumber || payout._id;
                     const phone = phoneLabel(payout.payoutRecipientDetails?.phone);
                     const badge = REQUEST_STATUSES[payout.status];
-                    const phase = payout.status === "paid" ? "Successful"
+                    const phase = awaitingRecipient && payout.status === "pending" ? "Awaiting admin review"
+                      : awaitingRecipient && payout.status === "cancelled" ? "Declined"
+                      : payout.status === "paid" ? "Successful"
                       : gateway && payout.status === "processing" ? "Processing" : badge?.label;
                     return (
                       <tr key={payout._id} className="hover:bg-slate-50/60">
@@ -383,7 +411,7 @@ function ModuleDriverPayouts({ role }) {
                         </th>
                         <td className={cell}>
                           <span className="block font-medium text-slate-900">{phone || t("Unavailable")}</span>
-                          <span className="mt-1 block text-slate-500">{payout.providerId?.username || payout.requestedBy?.username || t("Unknown driver")}</span>
+                          <span className="mt-1 block text-slate-500">{payout.providerId?.username || payout.requestedBy?.username || t(restaurant ? "Unknown restaurant" : "Unknown driver")}</span>
                         </td>
                         <td className={cell}>{payout.paymentMethod ? (
                           <span className="inline-flex items-center gap-1.5 text-slate-800">
@@ -391,7 +419,9 @@ function ModuleDriverPayouts({ role }) {
                             {t(METHODS[payout.paymentMethod] ?? payout.paymentMethod)}
                           </span>
                         ) : "—"}</td>
-                        <td className={cell + " font-semibold tabular-nums text-slate-950"}>{formatMoney(payout.amount, lang)}</td>
+                        <td className={cell + " font-semibold tabular-nums text-slate-950"}>
+                          {payout.requiresReview ? t("Currency unverified") : formatMoney(payout.amount, lang)}
+                        </td>
                         <td className={cell}>
                           <span className={"inline-flex rounded-full px-2 py-1 font-medium " + (badge?.colors ?? "bg-slate-100 text-slate-700")}>
                             {t(phase ?? payout.status)}
@@ -400,7 +430,12 @@ function ModuleDriverPayouts({ role }) {
                         <td className={cell}>
                           <div className="flex flex-wrap gap-1.5">
                             {payout.status === "paid" && <button className={button} onClick={() => setReceipt(payout)}>{t("Receipt")}</button>}
-                            {payAction && <button type="button"
+                            {payout.requiresReview && <span className="text-amber-800">{t("Currency review required")}</span>}
+                            {awaitingRecipient && payout.status === "pending" && (
+                              <button type="button" className={button} disabled={declining !== null}
+                                onClick={() => declineReview(payout)}>{t("Decline request")}</button>
+                            )}
+                            {payAction && !payout.requiresReview && <button type="button"
                               className={payAction === "Approve" ? primary : payAction === "Retry"
                                 ? "rounded-lg bg-rose-50 px-2.5 py-2 font-semibold text-rose-800 hover:bg-rose-100" : button}
                               aria-controls="withdrawal-payment-title"
@@ -417,7 +452,7 @@ function ModuleDriverPayouts({ role }) {
           <Pagination page={page} total={workspace.data?.total ?? 0} onChange={setPage} loading={workspace.loading} />
         </section>
 
-        <PaymentPanel key={selected?._id ?? "unselected"} payout={selected} float={float}
+        <PaymentPanel key={selected?._id ?? "unselected"} payout={selected} float={float} endpoint={endpoint} restaurant={restaurant}
           onClose={() => setSelected(null)} onResult={updatePayment} onError={reload} />
       </div>
       {receipt && <PayoutReceipt payout={receipt} onClose={() => setReceipt(null)} />}
